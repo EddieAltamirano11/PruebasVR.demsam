@@ -59,7 +59,7 @@ describe('Acerca de · Desarrolladores', () => {
       'Eddie David Altamirano Plantillas',
       'Luis Carlos Durán Ocampo',
       'Samir Adrián Cárdenas Gámez',
-      'Alejandro Bautista Meza'
+      'Ulises Alejandro Bautista Meza'
     ]);
     DEVELOPERS.forEach((d) => {
       expect(d).toHaveProperty('name');
