@@ -9,12 +9,59 @@ import * as THREE from 'three';
  */
 export const POINTER_LOOK = {
   sensitivity: 0.0011, // ~0.06° por píxel (la mitad del valor inicial, que se sentía demasiado sensible)
-  maxPitch: THREE.MathUtils.degToRad(55) // igual que el límite de OrbitControls en 2D
+  maxPitch: THREE.MathUtils.degToRad(55), // igual que el límite de OrbitControls en 2D
+  // Un solo evento mousemove > 250 px suele ser un pico falso de Pointer Lock en Chromium/Windows
+  // cuando recentra el cursor interno; se descarta completo para evitar "latigazos" en la vista.
+  spikeThreshold: 250,
+  // Límite de desplazamiento por evento (~5° máx. por evento) para mantener el giro predecible.
+  maxDelta: 80
 };
 
 /** true si el cursor está capturado por `element` (Pointer Lock activo). */
 export function isPointerLockedTo(element) {
   return typeof document !== 'undefined' && Boolean(element) && document.pointerLockElement === element;
+}
+
+/**
+ * Filtra picos anómalos de Pointer Lock y limita el salto por evento de mousemove.
+ * Devuelve { x: 0, y: 0 } cuando el evento es un pico falso (cursor warp) o no numérico.
+ */
+export function sanitizeMouseDelta(movementX, movementY, cfg = POINTER_LOOK) {
+  if (!Number.isFinite(movementX) || !Number.isFinite(movementY)) return { x: 0, y: 0 };
+  if (Math.abs(movementX) > cfg.spikeThreshold || Math.abs(movementY) > cfg.spikeThreshold) {
+    return { x: 0, y: 0 };
+  }
+  return {
+    x: THREE.MathUtils.clamp(movementX, -cfg.maxDelta, cfg.maxDelta),
+    y: THREE.MathUtils.clamp(movementY, -cfg.maxDelta, cfg.maxDelta)
+  };
+}
+
+/**
+ * Solicita Pointer Lock sin aceleración del sistema operativo (Windows Raw Input).
+ * Si el navegador o SO no soporta `unadjustedMovement`, reintenta automáticamente
+ * con `requestPointerLock()` estándar.
+ */
+export function requestPointerLockUnadjusted(el) {
+  if (typeof el?.requestPointerLock !== 'function') return;
+  const requestStandard = () => {
+    try {
+      const fallback = el.requestPointerLock();
+      if (fallback && typeof fallback.catch === 'function') fallback.catch(() => {});
+    } catch {
+      // Sin Pointer Lock (iframe sin permiso, navegador antiguo): se mantiene el arrastre normal
+    }
+  };
+  try {
+    const result = el.requestPointerLock({ unadjustedMovement: true });
+    if (result && typeof result.catch === 'function') {
+      result.catch((err) => {
+        if (err?.name === 'NotSupportedError') requestStandard();
+      });
+    }
+  } catch {
+    requestStandard();
+  }
 }
 
 /**
@@ -48,6 +95,7 @@ export function PointerLockLook({ enabled, orbitRef, onUserLook }) {
   const onUserLookRef = useRef(onUserLook);
   onUserLookRef.current = onUserLook;
   const armedRef = useRef(false);
+  const justLockedRef = useRef(false);
 
   useEffect(() => {
     const el = gl.domElement;
@@ -69,23 +117,23 @@ export function PointerLockLook({ enabled, orbitRef, onUserLook }) {
       // cuyo "soltar" se bloquea con el cursor capturado; al liberarlo con una tecla, el arrastre
       // seguía activo y la vista se movía sin hacer clic) ni a los objetos de la escena.
       e.stopPropagation();
-      try {
-        // Chrome devuelve una promesa (puede rechazar si se pide justo después de pulsar Esc)
-        const result = el.requestPointerLock();
-        if (result && typeof result.catch === 'function') result.catch(() => {});
-      } catch {
-        // Sin Pointer Lock (iframe sin permiso, navegador antiguo): se mantiene el arrastre normal
-      }
+      requestPointerLockUnadjusted(el);
     };
 
     const onMouseMove = (e) => {
       const controls = orbitRef?.current;
       if (!enabledRef.current || !armedRef.current || !controls || !isPointerLockedTo(el)) return;
       if (!e.movementX && !e.movementY) return;
-      onUserLookRef.current?.(e.movementX, e.movementY);
+      if (justLockedRef.current) {
+        justLockedRef.current = false;
+        if (Math.abs(e.movementX) > 40 || Math.abs(e.movementY) > 40) return;
+      }
+      const { x: dx, y: dy } = sanitizeMouseDelta(e.movementX, e.movementY);
+      if (!dx && !dy) return;
+      onUserLookRef.current?.(dx, dy);
       dir.copy(controls.target).sub(camera.position);
       const dist = dir.length() || 1;
-      const next = rotateLookDirection(dir, e.movementX, e.movementY);
+      const next = rotateLookDirection(dir, dx, dy);
       controls.target.copy(camera.position).addScaledVector(next, dist);
       controls.update();
     };
@@ -98,7 +146,13 @@ export function PointerLockLook({ enabled, orbitRef, onUserLook }) {
     };
 
     const onLockChange = () => {
-      if (!isPointerLockedTo(el)) armedRef.current = false;
+      const locked = isPointerLockedTo(el);
+      if (!locked) {
+        armedRef.current = false;
+        justLockedRef.current = false;
+      } else {
+        justLockedRef.current = true;
+      }
     };
 
     // En fase de captura sobre window: llega aunque la retícula detenga la propagación del clic
