@@ -356,7 +356,10 @@ export function GazeReticle({
       {camera &&
         createPortal(
           <group position={[0, 0, -distance]} renderOrder={9999}>
-            <group ref={dotGroupRef}>
+            {/* renderOrder también aquí: three.js usa el del grupo más cercano a cada malla; con 0, los
+                paneles (DrawOnTop, orden 1000) se dibujaban encima del punto y su parte semitransparente
+                (fondos de botones, sombras, bisel) lo tapaba. */}
+            <group ref={dotGroupRef} renderOrder={9999}>
               {/* Borde: en 2D un halo oscuro muy fino; en el visor, azul ligero para que el punto resalte */}
               <mesh position={[0, 0, -0.001]} renderOrder={9998}>
                 <circleGeometry args={[(vrMode ? VR_DOT_RADIUS * 1.4 : DOT_RADIUS * 1.55), 32]} />
