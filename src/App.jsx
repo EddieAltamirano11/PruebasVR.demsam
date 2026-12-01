@@ -13,6 +13,7 @@ import { PointerLockHint } from './components/PointerLockHint.jsx';
 import { Tutorial2D } from './components/Tutorial2D.jsx';
 import { ModelLoadingOverlay } from './components/ModelLoadingOverlay.jsx';
 import { startMuseumModelDownload } from './services/museumModelLoader.js';
+import { startAssetPreload } from './services/assetPreloader.js';
 import { SoundFX } from './services/audioService.js';
 import { requestMotionPermission, MOTION_PERMISSION_DENIED_MESSAGE } from './utils/vrSupport.js';
 
@@ -56,8 +57,12 @@ function AppContent() {
   const [landingNotice, setLandingNotice] = useState('');
 
   // Empezar a descargar el modelo 3D desde la pantalla de inicio (se aprovecha el tiempo de elegir)
+  // y después las imágenes y videos de los menús, para que ya estén listos al abrirlos
   useEffect(() => {
-    if (viewMode === 'museum') startMuseumModelDownload();
+    if (viewMode === 'museum') {
+      startMuseumModelDownload();
+      startAssetPreload();
+    }
   }, [viewMode]);
 
   // iOS Safari ignora user-scalable=no: bloquear el zoom con pellizco/doble toque de la página,

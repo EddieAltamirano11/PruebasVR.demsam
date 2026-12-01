@@ -8,7 +8,10 @@ import { prioritizeOnTopHits } from './DrawOnTop.jsx';
 
 const PHYSICAL_TRIGGER_DEBOUNCE_MS = 260;
 // Punto central: blanco en reposo; en VR crece y se vuelve naranja mientras carga el Gaze Fuse
-const DOT_RADIUS = 0.0045; // a 1.2 m ≈ 0.4° (un puntito que no tapa las letras)
+const DOT_RADIUS = 0.0045; // 2D: a 1.2 m ≈ 0.4° (un puntito que no tapa las letras)
+// En el visor el punto casi no se veía: el doble de grueso y con un borde azul ligero
+export const VR_DOT_RADIUS = 0.009;
+export const VR_DOT_BORDER = '#3b82f6';
 const DOT_MAX_SCALE = 2.2;
 const DOT_IDLE_COLOR = new THREE.Color('#ffffff');
 const DOT_FUSE_COLOR = new THREE.Color('#E5A00D');
@@ -354,13 +357,13 @@ export function GazeReticle({
         createPortal(
           <group position={[0, 0, -distance]} renderOrder={9999}>
             <group ref={dotGroupRef}>
-              {/* Halo oscuro muy fino para que el punto se vea sobre fondos claros */}
+              {/* Borde: en 2D un halo oscuro muy fino; en el visor, azul ligero para que el punto resalte */}
               <mesh position={[0, 0, -0.001]} renderOrder={9998}>
-                <circleGeometry args={[DOT_RADIUS * 1.55, 24]} />
+                <circleGeometry args={[(vrMode ? VR_DOT_RADIUS * 1.4 : DOT_RADIUS * 1.55), 32]} />
                 <meshBasicMaterial
-                  color="#000000"
+                  color={vrMode ? VR_DOT_BORDER : '#000000'}
                   transparent
-                  opacity={0.45}
+                  opacity={vrMode ? 0.85 : 0.45}
                   depthTest={false}
                   depthWrite={false}
                   side={THREE.DoubleSide}
@@ -369,7 +372,7 @@ export function GazeReticle({
               </mesh>
               {/* Punto central (blanco → naranja con el Gaze Fuse) */}
               <mesh renderOrder={9999}>
-                <circleGeometry args={[DOT_RADIUS, 24]} />
+                <circleGeometry args={[vrMode ? VR_DOT_RADIUS : DOT_RADIUS, 32]} />
                 <meshBasicMaterial
                   ref={dotMaterialRef}
                   color="#ffffff"

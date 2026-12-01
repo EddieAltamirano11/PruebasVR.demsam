@@ -337,8 +337,10 @@ export function getArtworkById(id) {
  */
 /** Distancia de la ficha (cuadro o platillo) al centro del museo, en metros. */
 export const ARTWORK_MODAL_DISTANCE = 4.34;
+/** En el visor VR las fichas se sentían demasiado cerca: allí van un 30 % más lejos (≈5.64 m), sin agrandarlas. */
+export const ARTWORK_MODAL_VR_FACTOR = 1.3;
 
-export function calculateArtworkModalTransform(artwork) {
+export function calculateArtworkModalTransform(artwork, { vrMode = false } = {}) {
   if (!artwork) {
     return { position: [0, 2.25, 4.31], rotation: [0, Math.PI, 0] };
   }
@@ -362,9 +364,10 @@ export function calculateArtworkModalTransform(artwork) {
   // Gastronomía (desde 4.19 m) puede quedar delante de la parte baja de la ficha: DrawOnTop la dibuja
   // siempre encima y la retícula/los clics le dan prioridad (userData.drawOnTop).
   // a una altura ergonómica en Y = 2.25m
-  const targetX = dir.x * ARTWORK_MODAL_DISTANCE;
+  const distance = ARTWORK_MODAL_DISTANCE * (vrMode ? ARTWORK_MODAL_VR_FACTOR : 1);
+  const targetX = dir.x * distance;
   const targetY = 2.25;
-  const targetZ = dir.z * ARTWORK_MODAL_DISTANCE;
+  const targetZ = dir.z * distance;
 
   // Orientar hacia el centro del museo: la normal frontal (+Z) debe mirar hacia [0, 0, 0]
   // angleY = Math.atan2(-dir.x, -dir.z)

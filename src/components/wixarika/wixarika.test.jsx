@@ -352,6 +352,14 @@ describe('Wixárika VR Design System - Contrast & Angular Ergonomics', () => {
       expect(typeof transform.rotation[1]).toBe('number');
     });
 
+    it('en el visor VR la ficha va un 30 % más lejos (≈5.64 m)', () => {
+      const tatewari = WIXARIKA_ARTWORKS[0];
+      const vr = calculateArtworkModalTransform(tatewari, { vrMode: true });
+      expect(Math.hypot(vr.position[0], vr.position[2])).toBeCloseTo(4.34 * 1.3, 2);
+      const pc = calculateArtworkModalTransform(tatewari);
+      expect(Math.hypot(pc.position[0], pc.position[2])).toBeCloseTo(4.34, 2);
+    });
+
     it('calculateArtworkModalTransform provides safe default when artwork is null', () => {
       const fallback = calculateArtworkModalTransform(null);
       expect(fallback.position).toEqual([0, 2.25, 4.31]);

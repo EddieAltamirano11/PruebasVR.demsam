@@ -246,14 +246,15 @@ function DynamicArtworkModal({
   onClose,
   registerMesh,
   unregisterMesh,
-  hoveredId
+  hoveredId,
+  vrMode = false
 }) {
-  const [transform, setTransform] = useState(() => calculateArtworkModalTransform(artwork));
+  const [transform, setTransform] = useState(() => calculateArtworkModalTransform(artwork, { vrMode }));
 
   useEffect(() => {
     if (!artwork) return;
-    setTransform(calculateArtworkModalTransform(artwork));
-  }, [artwork]);
+    setTransform(calculateArtworkModalTransform(artwork, { vrMode }));
+  }, [artwork, vrMode]);
 
   if (!artwork) return null;
 
@@ -514,6 +515,7 @@ export function MuseumScene({
           <DynamicArtworkModal
             artwork={activeArtwork}
             hoveredId={hoveredId}
+            vrMode={vrMode}
             onClose={handleCloseArtwork}
             registerMesh={registerMesh}
             unregisterMesh={unregisterMesh}
