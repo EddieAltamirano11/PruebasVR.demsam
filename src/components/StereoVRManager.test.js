@@ -2,7 +2,7 @@ import { describe, it, expect } from 'vitest';
 import { computeLensLayout, VIEWER_PROFILE } from './StereoVRManager.jsx';
 
 describe('StereoVRManager · modo visor (iPhone / navegadores sin WebXR)', () => {
-  it('centra cada ojo en su lente: separación física de 64 mm, simétrica respecto al centro', () => {
+  it('centra cada ojo en su lente: separación física configurada (60 mm), simétrica respecto al centro', () => {
     // iPhone 14 en horizontal: 844 × 390 px CSS, renderizado a 2×
     const layout = computeLensLayout({ cssWidth: 844, cssHeight: 390, pixelRatio: 2 });
     expect(layout.width).toBe(1688);

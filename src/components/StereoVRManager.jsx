@@ -8,7 +8,7 @@ import * as THREE from 'three';
  * Chrome la vista la dibuja el WebXR nativo con su propio perfil de visor.
  */
 export const VIEWER_PROFILE = {
-  interLensMm: 64, // distancia entre centros de los lentes
+  interLensMm: 60, // distancia entre los centros de las dos imágenes (antes 64; se juntaron un poco a pedido del equipo)
   screenToLensMm: 39, // distancia de la pantalla a los lentes
   k1: 0.34, // coeficientes de distorsión de barril
   k2: 0.55,
