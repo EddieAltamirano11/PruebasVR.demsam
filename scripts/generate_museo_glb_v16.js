@@ -1381,6 +1381,86 @@ console.log('\n[3.8] Placas de deidades y fiestas más grandes, gruesas y con br
 }
 
 // ==========================================================================
+// 3.9 PLACAS DE GASTRONOMÍA DEL MISMO TAMAÑO DE LETRA QUE DEIDADES Y FIESTAS
+//     Las placas bajo cada foto de platillo eran de 1.60 × 0.31 m con letra de 0.126 m. Ahora
+//     llevan la misma altura de letra que las de deidades y fiestas (0.205 m), son el doble de
+//     gruesas y con el mismo brillo. Límites para no encimarse con las fotos:
+//     • ancho: los recuadros están a ~2.09 m entre centros → placa de 1.95 m (14 cm entre placas);
+//     • alto: la placa de Tamales queda entre su foto y la de Maíz tostado (0.66 m libres) →
+//       placa de 0.52 m pegada a 4 cm bajo su foto (≈9 cm sobre la foto de abajo).
+//     Los nombres largos se angostan lo justo para caber en la placa.
+// ==========================================================================
+console.log('\n[3.9] Placas de gastronomía con letra del tamaño de deidades y fiestas...');
+{
+  const PLACA_W = 1.95;
+  const PLACA_H = 0.52;
+  const PLACA_GROSOR = 2.2;
+  const GAP_BAJO_FOTO = 0.04;
+  const ALTO_LETRA = 0.205;       // altura de mayúsculas de las placas de deidades y fiestas
+  const ALTO_LETRA_BASE = 0.101;  // altura de mayúsculas del texto original (sin acentos)
+  const BASE_W = 1.2;             // ancho original de la base de madera
+  const BASE_H = 0.34;            // alto original de la base de madera
+
+  const matIdx = (name) => gltf.materials.findIndex((m) => m.name === name);
+  const MAT_CANTERA_BRILLO = matIdx('mat_placa_cantera_brillo');
+  const MAT_TEXTO_BRILLO = matIdx('mat_placa_texto_oro_brillo');
+  if (MAT_CANTERA_BRILLO < 0 || MAT_TEXTO_BRILLO < 0) {
+    console.error('Error: faltan los materiales con brillo de la sección 3.8.');
+    process.exit(1);
+  }
+  const acc = (node) => gltf.accessors[gltf.meshes[node.mesh].primitives[0].attributes.POSITION];
+  const ext = (node, k) => acc(node).max[k] - acc(node).min[k];
+  const conMaterial = (meshIdx, mat) => {
+    const src = gltf.meshes[meshIdx];
+    const idx = gltf.meshes.length;
+    gltf.meshes.push({ name: `${src.name}_brillo`, primitives: src.primitives.map((pr) => ({ ...pr, material: mat })) });
+    return idx;
+  };
+
+  let placas = 0;
+  nodes.forEach((recuadro) => {
+    const m = /^recuadro_gastronomia_(.+)$/.exec(recuadro.name || '');
+    if (!m) return;
+    const kids = (recuadro.children || []).map((c) => nodes[c]);
+    const marco = kids.find((k) => k.name === `marco_madera_gastronomia_${m[1]}`);
+    const placa = kids.find((k) => k.name === `placa_gastronomia_${m[1]}`);
+    if (!marco || !placa) {
+      console.error(`Error: ${recuadro.name} no tiene marco o placa.`);
+      process.exit(1);
+    }
+    const mitadFoto = ext(marco, 1) / 2;
+    placa.translation = [0, -(mitadFoto + GAP_BAJO_FOTO + PLACA_H / 2), 0];
+    placa.scale = [1, 1, PLACA_GROSOR];
+
+    const capas = (placa.children || []).map((c) => nodes[c]);
+    const texto = capas.find((k) => /^placa_texto_oro_3d_/.test(k.name));
+    const cantera = capas.find((k) => /^placa_cantera_/.test(k.name));
+    capas.forEach((k) => {
+      if (k === texto) return;
+      k.scale = [PLACA_W / BASE_W, PLACA_H / BASE_H, 1];
+    });
+    cantera.mesh = conMaterial(cantera.mesh, MAT_CANTERA_BRILLO);
+
+    // Letra: misma altura que deidades/fiestas; angostar solo si no cabe en el 92 % del panel
+    const sy = ALTO_LETRA / ALTO_LETRA_BASE;
+    const anchoPanel = ext(cantera, 0) * cantera.scale[0];
+    const sx = Math.min(sy, (anchoPanel * 0.92) / ext(texto, 0));
+    texto.scale = [sx, sy, 1];
+    // Con acento (MAÍZ) la caja es más alta: subir el texto para centrar las mayúsculas
+    const extraAcento = Math.max(0, ext(texto, 1) - ALTO_LETRA_BASE);
+    // (la caja incluye el acento arriba, así que las mayúsculas quedan por debajo de su centro)
+    texto.translation = [0, (extraAcento / 2) * sy, texto.translation?.[2] ?? 0.022];
+    texto.mesh = conMaterial(texto.mesh, MAT_TEXTO_BRILLO);
+    placas += 1;
+    console.log(`  ✓ ${placa.name}: placa ${PLACA_W} × ${PLACA_H} m, texto ${sx.toFixed(2)} × ${sy.toFixed(2)}`);
+  });
+  if (placas !== 6) {
+    console.error(`Error: se esperaban 6 placas de gastronomía y se encontraron ${placas}.`);
+    process.exit(1);
+  }
+}
+
+// ==========================================================================
 // PARTE 4: EMPAQUETADO FINAL DEL GLB v16
 // ==========================================================================
 gltf.buffers[0].byteLength = binBuffer.length;

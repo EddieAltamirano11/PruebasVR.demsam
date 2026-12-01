@@ -4,19 +4,22 @@ import { isIOSDevice, isStandaloneDisplay } from '../utils/vrSupport.js';
 import { BiblioLogo } from '../components/BiblioLogo.jsx';
 import { ExperienceSelector } from '../components/ExperienceSelector.jsx';
 
-/** Logos institucionales (los mismos que se ven en la sala de Bienvenida del museo). */
+/**
+ * Logos institucionales (los mismos que se ven en la sala de Bienvenida del museo).
+ * En computadora (sm+) van al doble de tamaño que en celular.
+ */
 export const INSTITUTION_LOGOS = [
-  { src: './texturas/logo_itt_bienvenida.png', alt: 'Instituto Tecnológico de Tepic', className: 'h-10 sm:h-14' },
+  { src: './texturas/logo_itt_bienvenida.png', alt: 'Instituto Tecnológico de Tepic', className: 'h-10 sm:h-28' },
   {
     src: './texturas/logo_cecan_bienvenida.png',
     alt: 'Consejo Estatal para la Cultura y las Artes de Nayarit (CECAN)',
     // La imagen trae mucho margen interno: un poco más alta para verse del mismo tamaño que las demás
-    className: 'h-12 sm:h-[4.5rem]'
+    className: 'h-12 sm:h-36'
   },
   {
     src: './texturas/logo_solon_arguello_bienvenida.png',
     alt: 'Biblioteca Pública Central Estatal Solón Argüello',
-    className: 'h-9 sm:h-12'
+    className: 'h-9 sm:h-24'
   }
 ];
 
@@ -58,7 +61,7 @@ export function ExperienceLandingView({
 
       <main className="mx-auto w-full max-w-4xl px-4 sm:px-8 pt-4 sm:pt-6 pb-12 flex flex-col items-center text-center">
         {/* Logos institucionales arriba y al centro, sobre una franja clara para que se lean bien */}
-        <div className="mb-6 sm:mb-8 inline-flex max-w-full flex-wrap items-center justify-center gap-x-5 gap-y-3 rounded-2xl bg-[#faf6eb] px-4 py-3 shadow-lg sm:gap-x-8 sm:px-6">
+        <div className="mb-6 sm:mb-8 inline-flex max-w-full flex-wrap items-center justify-center gap-x-5 gap-y-3 rounded-2xl bg-[#faf6eb] px-4 py-3 shadow-lg sm:gap-x-14 sm:px-10 sm:py-5">
           {INSTITUTION_LOGOS.map((logo) => (
             <img
               key={logo.src}
