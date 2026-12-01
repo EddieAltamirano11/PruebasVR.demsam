@@ -53,7 +53,7 @@ describe('Gaze Fuse desactivado en la Experiencia 2D', () => {
 });
 
 describe('Acerca de · Desarrolladores', () => {
-  it('deja espacio para 4 integrantes con nombre, correo y teléfono', () => {
+  it('4 integrantes con nombre, correo y cuenta de GitHub (sin teléfono)', () => {
     expect(DEVELOPERS).toHaveLength(4);
     expect(DEVELOPERS.map((d) => d.name)).toEqual([
       'Eddie David Altamirano Plantillas',
@@ -64,7 +64,8 @@ describe('Acerca de · Desarrolladores', () => {
     DEVELOPERS.forEach((d) => {
       expect(d).toHaveProperty('name');
       expect(d).toHaveProperty('email');
-      expect(d).toHaveProperty('phone');
+      expect(d.github).toMatch(/^[A-Za-z0-9-]+$/);
+      expect(d).not.toHaveProperty('phone');
     });
   });
 });

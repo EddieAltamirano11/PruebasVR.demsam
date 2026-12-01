@@ -12,6 +12,8 @@ import * as THREE from 'three';
 import { DEFAULT_WIXARIKA_BOOKS } from './WixarikaVRBookPanel.jsx';
 import { fetchRecommendedBooks } from '../../services/bookService.js';
 import { DEVELOPERS } from './developersData.js';
+import { TUTORIAL_2D_MOUSE_STEPS } from '../Tutorial2D.jsx';
+import { VR_TUTORIAL_STEPS } from './WixarikaVRTutorialPanel.jsx';
 
 /**
  * Subcomponente para renderizar la portada del libro con textura segura.
@@ -324,6 +326,9 @@ export const getReferenceImage = (item) => {
   return ytId ? `https://i.ytimg.com/vi/${ytId}/hqdefault.jpg` : null;
 };
 
+// Manual de uso: resumen para pantallas táctiles (los pasos de mouse y VR vienen de los tutoriales)
+export const MANUAL_TOUCH_LINE = 'En celular: desliza el dedo para mirar y toca una imagen para abrirla.';
+
 // Color unificado ceremonial para TODOS los iconos del menú principal
 const UNIFIED_ICON_COLOR = '#b45309';
 
@@ -523,7 +528,7 @@ function DeveloperCard({ developer, index, position = [0, 0, 0], width = DEVELOP
   const name = developer?.name || `Integrante ${index + 1}`;
   const rows = [
     { icon: 'mail', text: developer?.email || pending },
-    { icon: 'phone', text: developer?.phone || pending }
+    { icon: 'github', text: developer?.github ? `github.com/${developer.github}` : pending }
   ];
   const left = -width / 2 + 0.62;
   const nameMaxWidth = width - 0.74;
@@ -772,7 +777,7 @@ export function WixarikaWelcomeDashboard({
     };
   }, [registerMesh, unregisterMesh]);
 
-  // Estado de navegación interna: 'home' | 'about' | 'videos' | 'books'
+  // Estado de navegación interna: 'home' | 'about' | 'references_detail' | 'videos' | 'books' | 'developers' | 'manual'
   const [currentView, setCurrentView] = useState(initialView);
   // La Sala Audiovisual usa un contenedor más grande (7.60 × 4.30 m) para una pantalla de 5.20 m
   const isVideoView = currentView === 'videos';
@@ -859,6 +864,10 @@ export function WixarikaWelcomeDashboard({
 
   const handleOpenDevelopers = useCallback(() => {
     setCurrentView('developers');
+  }, []);
+
+  const handleOpenManual = useCallback(() => {
+    setCurrentView('manual');
   }, []);
 
   // Estados y navegación para la vista de Referencias en 2 columnas verticales con paginación
@@ -1076,7 +1085,7 @@ export function WixarikaWelcomeDashboard({
       )}
 
       {/* ===================================================================== */}
-      {/* VISTA B: REFERENCIAS CULTURALES (DEIDADES, GASTRONOMÍA, FIESTAS)       */}
+      {/* VISTA B: ACERCA DE — REFERENCIAS (2×2) | SOBRE EL MUSEO (2 TARJETAS)   */}
       {/* ===================================================================== */}
       {currentView === 'about' && (
         <group position={[0, 0, 0.005]}>
@@ -1111,92 +1120,132 @@ export function WixarikaWelcomeDashboard({
             </Text>
           </group>
 
-          {/* Cinco Tarjetas: Referencias (Deidades, Gastronomía, Fiestas, Videos) + Desarrolladores */}
-          <group position={[0, -0.18, 0]}>
+          {/* Dos columnas: referencias culturales (2×2) | sobre el museo (Desarrolladores y Manual de uso) */}
+          <Text
+            position={[-1.25, 0.98, 0]}
+            fontSize={0.135}
+            color="#78350f"
+            anchorX="center"
+            anchorY="middle"
+            letterSpacing={0.04}
+          >
+            REFERENCIAS CULTURALES
+          </Text>
+          <Text
+            position={[1.80, 0.98, 0]}
+            fontSize={0.135}
+            color="#78350f"
+            anchorX="center"
+            anchorY="middle"
+            letterSpacing={0.04}
+          >
+            SOBRE EL MUSEO
+          </Text>
+
+          {/* Línea divisoria vertical entre columnas */}
+          <mesh position={[0.55, -0.10, 0]}>
+            <planeGeometry args={[0.008, 2.20]} />
+            <meshBasicMaterial color="#d4af37" side={THREE.DoubleSide} />
+          </mesh>
+
+          <group>
             <DashboardTile
               key="btn-ref-deidades"
               id="btn-ref-deidades"
               title="Deidades"
               iconName="sun"
               accentColor={UNIFIED_ICON_COLOR}
-              width={1.14}
-              height={1.15}
-              iconSize={0.28}
-              titleSize={0.125}
-              position={[-2.44, 0, 0]}
+              width={1.55}
+              height={0.92}
+              iconSize={0.26}
+              titleSize={0.13}
+              position={[-2.10, 0.30, 0]}
               onClick={() => handleOpenRefCategory('deidades')}
               registerMesh={registerMesh}
               unregisterMesh={unregisterMesh}
               hoveredId={hoveredId}
               fuseProgress={fuseProgress}
             />
-
             <DashboardTile
               key="btn-ref-gastronomia"
               id="btn-ref-gastronomia"
               title="Gastronomía"
               iconName="utensils"
               accentColor={UNIFIED_ICON_COLOR}
-              width={1.14}
-              height={1.15}
-              iconSize={0.28}
-              titleSize={0.125}
-              position={[-1.22, 0, 0]}
+              width={1.55}
+              height={0.92}
+              iconSize={0.26}
+              titleSize={0.13}
+              position={[-0.40, 0.30, 0]}
               onClick={() => handleOpenRefCategory('gastronomia')}
               registerMesh={registerMesh}
               unregisterMesh={unregisterMesh}
               hoveredId={hoveredId}
               fuseProgress={fuseProgress}
             />
-
             <DashboardTile
               key="btn-ref-fiestas"
               id="btn-ref-fiestas"
               title="Fiestas"
               iconName="sparkles"
               accentColor={UNIFIED_ICON_COLOR}
-              width={1.14}
-              height={1.15}
-              iconSize={0.28}
-              titleSize={0.125}
-              position={[0, 0, 0]}
+              width={1.55}
+              height={0.92}
+              iconSize={0.26}
+              titleSize={0.13}
+              position={[-2.10, -0.72, 0]}
               onClick={() => handleOpenRefCategory('fiestas')}
               registerMesh={registerMesh}
               unregisterMesh={unregisterMesh}
               hoveredId={hoveredId}
               fuseProgress={fuseProgress}
             />
-
             <DashboardTile
               key="btn-ref-videos"
               id="btn-ref-videos"
               title="Videos"
               iconName="video"
               accentColor={UNIFIED_ICON_COLOR}
-              width={1.14}
-              height={1.15}
-              iconSize={0.28}
-              titleSize={0.125}
-              position={[1.22, 0, 0]}
+              width={1.55}
+              height={0.92}
+              iconSize={0.26}
+              titleSize={0.13}
+              position={[-0.40, -0.72, 0]}
               onClick={() => handleOpenRefCategory('videos')}
               registerMesh={registerMesh}
               unregisterMesh={unregisterMesh}
               hoveredId={hoveredId}
               fuseProgress={fuseProgress}
             />
-
             <DashboardTile
               key="btn-ref-developers"
               id="btn-ref-developers"
               title="Desarrolladores"
               iconName="users"
               accentColor={UNIFIED_ICON_COLOR}
-              width={1.14}
-              height={1.15}
-              iconSize={0.28}
-              titleSize={0.118}
-              position={[2.44, 0, 0]}
+              width={2.1}
+              height={0.92}
+              iconSize={0.26}
+              titleSize={0.13}
+              position={[1.80, 0.30, 0]}
               onClick={handleOpenDevelopers}
+              registerMesh={registerMesh}
+              unregisterMesh={unregisterMesh}
+              hoveredId={hoveredId}
+              fuseProgress={fuseProgress}
+            />
+            <DashboardTile
+              key="btn-ref-manual"
+              id="btn-ref-manual"
+              title="Manual de uso"
+              iconName="help-circle"
+              accentColor={UNIFIED_ICON_COLOR}
+              width={2.1}
+              height={0.92}
+              iconSize={0.26}
+              titleSize={0.13}
+              position={[1.80, -0.72, 0]}
+              onClick={handleOpenManual}
               registerMesh={registerMesh}
               unregisterMesh={unregisterMesh}
               hoveredId={hoveredId}
@@ -1233,7 +1282,106 @@ export function WixarikaWelcomeDashboard({
       )}
 
       {/* ===================================================================== */}
-      {/* VISTA F: DESARROLLADORES (4 INTEGRANTES CON CORREO Y TELÉFONO)        */}
+      {/* VISTA G: MANUAL DE USO (2D | VR), MISMOS TEXTOS QUE LOS TUTORIALES    */}
+      {/* ===================================================================== */}
+      {currentView === 'manual' && (
+        <group position={[0, 0, 0.005]}>
+          <group position={[0, 1.48, 0]}>
+            <WixarikaVRButton
+              id="btn-manual-back-top"
+              label="Volver"
+              iconName="arrow-left"
+              variant="cantera"
+              width={0.92}
+              height={0.30}
+              position={[-2.62, 0, 0]}
+              onClick={handleReturnToAbout}
+              registerMesh={registerMesh}
+              unregisterMesh={unregisterMesh}
+              hoveredId={hoveredId}
+              fuseProgress={fuseProgress}
+              showDiamonds={false}
+            />
+            <Text
+              position={[0, 0.02, 0]}
+              fontSize={0.210}
+              color="#1c1917"
+              anchorX="center"
+              anchorY="middle"
+              maxWidth={panelWidth * 0.64}
+              textAlign="center"
+            >
+              MANUAL DE USO
+            </Text>
+          </group>
+
+          {[
+            {
+              key: '2d',
+              x: -1.55,
+              icon: 'eye',
+              title: 'EXPERIENCIA 2D',
+              subtitle: 'Computadora o celular',
+              lines: [...TUTORIAL_2D_MOUSE_STEPS, MANUAL_TOUCH_LINE]
+            },
+            {
+              key: 'vr',
+              x: 1.55,
+              icon: 'compass',
+              title: 'EXPERIENCIA VR',
+              subtitle: 'Con visor',
+              lines: VR_TUTORIAL_STEPS
+            }
+          ].map((col) => (
+            <group key={col.key} position={[col.x, 0, 0]}>
+              <LucideVRIcon name={col.icon} size={0.20} color={UNIFIED_ICON_COLOR} position={[-1.30, 0.96, 0.002]} strokeWidth={2.4} />
+              <Text position={[-1.14, 0.99, 0]} fontSize={0.16} color="#1c1917" anchorX="left" anchorY="middle">
+                {col.title}
+              </Text>
+              <Text position={[-1.14, 0.78, 0]} fontSize={0.12} color="#78350f" anchorX="left" anchorY="middle">
+                {col.subtitle}
+              </Text>
+              <Text
+                position={[-1.36, 0.58, 0]}
+                fontSize={0.15}
+                color="#1c1917"
+                anchorX="left"
+                anchorY="top"
+                maxWidth={2.72}
+                lineHeight={1.5}
+              >
+                {/* Pasos numerados (solo caracteres latinos básicos: un "•" obliga a troika a
+                    descargar otra fuente y el bloque no aparece hasta tenerla, o nunca sin internet) */}
+                {col.lines.map((line, i) => `${i + 1}.  ${line}`).join('\n')}
+              </Text>
+            </group>
+          ))}
+
+          {/* Línea divisoria vertical entre 2D y VR */}
+          <mesh position={[0, -0.05, 0]}>
+            <planeGeometry args={[0.008, 2.30]} />
+            <meshBasicMaterial color="#d4af37" side={THREE.DoubleSide} />
+          </mesh>
+
+          {/* Pie: algo común a ambas experiencias */}
+          <Text
+            position={[0, -1.38, 0]}
+            fontSize={0.122}
+            color="#78350f"
+            anchorX="center"
+            anchorY="middle"
+            maxWidth={panelWidth * 0.92}
+            textAlign="center"
+          >
+            {vrMode
+              ? 'La X de cada ventana la cierra.'
+              : 'La X de cada ventana la cierra. Para cambiar de experiencia, usa el botón "Menú principal".'}
+          </Text>
+        </group>
+      )}
+
+      {/* ===================================================================== */}
+      {/* VISTA F: DESARROLLADORES (4 INTEGRANTES CON CORREO Y GITHUB)          */}
       {/* ===================================================================== */}
       {currentView === 'developers' && (
         <group position={[0, 0, 0.005]}>

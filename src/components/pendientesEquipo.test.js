@@ -82,3 +82,13 @@ describe('Paneles dibujados encima: también se seleccionan primero', () => {
     expect(prioritizeOnTopHits([hits[0]])).toEqual([hits[0]]);
   });
 });
+
+describe('Acerca de: manual de uso', () => {
+  it('el manual reutiliza los pasos de los tutoriales y solo usa caracteres que la fuente 3D ya trae', async () => {
+    const { MANUAL_TOUCH_LINE } = await import('./wixarika/WixarikaWelcomeDashboard.jsx');
+    const lines = [...TUTORIAL_2D_MOUSE_STEPS, MANUAL_TOUCH_LINE, ...VR_TUTORIAL_STEPS];
+    // Nada fuera de Latin-1 (p. ej. "•" obligaba a descargar otra fuente y el texto no aparecía)
+    lines.forEach((l) => expect([...l].every((ch) => ch.charCodeAt(0) <= 0xff)).toBe(true));
+    expect(VR_TUTORIAL_STEPS.some((l) => /botón del visor/i.test(l))).toBe(true);
+  });
+});
