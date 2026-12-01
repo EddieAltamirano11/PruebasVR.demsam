@@ -39,11 +39,33 @@ export function DrawOnTop({ children }) {
       <group renderOrder={PANEL_ORDER - 1}>
         <primitive object={depthClear} />
       </group>
-      <group ref={contentRef} renderOrder={PANEL_ORDER}>
+      <group ref={contentRef} renderOrder={PANEL_ORDER} userData={{ drawOnTop: true }}>
         {children}
       </group>
     </>
   );
+}
+
+/** true si el objeto está dentro de un panel que se dibuja encima (menú, ficha, tutorial VR). */
+export function isOnTopPanel(object) {
+  let curr = object;
+  while (curr) {
+    if (curr.userData?.drawOnTop) return true;
+    curr = curr.parent;
+  }
+  return false;
+}
+
+/**
+ * Reordena intersecciones de un rayo: primero lo que pertenece a un panel dibujado encima
+ * (aunque físicamente esté más lejos que una mesa o pedestal), luego el resto; cada grupo
+ * conserva su orden por distancia. Así lo que se ve encima es también lo que se selecciona.
+ */
+export function prioritizeOnTopHits(hits) {
+  const top = [];
+  const rest = [];
+  hits.forEach((h) => (isOnTopPanel(h.object) ? top : rest).push(h));
+  return top.length ? top.concat(rest) : hits;
 }
 
 export default DrawOnTop;

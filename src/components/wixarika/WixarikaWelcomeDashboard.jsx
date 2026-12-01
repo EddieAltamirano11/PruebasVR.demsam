@@ -17,54 +17,93 @@ import { DEVELOPERS } from './developersData.js';
  * Subcomponente para renderizar la portada del libro con textura segura.
  * Similar a ArtworkPhoto de WixarikaArtworkModal.
  */
-function DashboardBookCover({ url, width = 1.88, height = 2.60 }) {
+export function DashboardBookCover({ url, title = '', width = 1.88, height = 2.60 }) {
   const [loadedTexture, setLoadedTexture] = useState(null);
+  // true si el libro no tiene portada o la imagen no se pudo cargar (enlace roto, sin internet)
+  const [failed, setFailed] = useState(!url);
 
   useEffect(() => {
+    setLoadedTexture(null);
     if (!url) {
-      setLoadedTexture(null);
-      return;
+      setFailed(true);
+      return undefined;
     }
+    setFailed(false);
 
     const cleanUrl = url.startsWith('.') ? url.replace(/^\./, '') : url;
     const loader = new THREE.TextureLoader();
     loader.setCrossOrigin('anonymous');
     let isMounted = true;
+    let tex = null;
 
     loader.load(
       cleanUrl,
-      (tex) => {
-        if (!isMounted) return;
-        tex.colorSpace = THREE.SRGBColorSpace;
-        tex.minFilter = THREE.LinearMipmapLinearFilter;
-        tex.magFilter = THREE.LinearFilter;
-        tex.generateMipmaps = true;
-        tex.anisotropy = 8;
-        setLoadedTexture(tex);
+      (t) => {
+        if (!isMounted) {
+          t.dispose();
+          return;
+        }
+        tex = t;
+        t.colorSpace = THREE.SRGBColorSpace;
+        t.minFilter = THREE.LinearMipmapLinearFilter;
+        t.magFilter = THREE.LinearFilter;
+        t.generateMipmaps = true;
+        t.anisotropy = 8;
+        setLoadedTexture(t);
       },
       undefined,
-      (err) => console.warn('Error cargando portada de libro en dashboard:', err)
+      () => {
+        // Sin aviso técnico: se muestra la portada genérica
+        if (isMounted) setFailed(true);
+      }
     );
 
     return () => {
       isMounted = false;
-      if (loadedTexture) loadedTexture.dispose();
+      tex?.dispose();
     };
   }, [url]);
 
+  if (loadedTexture) {
+    return (
+      <mesh position={[0, 0, 0.004]}>
+        <planeGeometry args={[width, height]} />
+        <meshBasicMaterial map={loadedTexture} toneMapped={false} side={THREE.DoubleSide} />
+      </mesh>
+    );
+  }
+
+  // Portada genérica (sin portada o imagen que no cargó): ícono de libro y título
   return (
-    <mesh position={[0, 0, 0.004]}>
-      <planeGeometry args={[width, height]} />
-      {loadedTexture ? (
-        <meshBasicMaterial
-          map={loadedTexture}
-          toneMapped={false}
-          side={THREE.DoubleSide}
-        />
-      ) : (
-        <meshBasicMaterial color="#e7dec8" side={THREE.DoubleSide} />
+    <group position={[0, 0, 0.004]}>
+      <mesh>
+        <planeGeometry args={[width, height]} />
+        <meshBasicMaterial color="#f4ebd8" side={THREE.DoubleSide} />
+      </mesh>
+      {failed && (
+        <>
+          <LucideVRIcon
+            name="book-open"
+            size={width * 0.34}
+            color={UNIFIED_ICON_COLOR}
+            position={[0, height * 0.18, 0.002]}
+            strokeWidth={2.2}
+          />
+          <Text
+            position={[0, -height * 0.12, 0.003]}
+            fontSize={Math.min(0.15, width * 0.08)}
+            color="#1c1917"
+            anchorX="center"
+            anchorY="top"
+            maxWidth={width * 0.84}
+            textAlign="center"
+            lineHeight={1.2}
+          >
+            {title}
+          </Text>
+        </>
       )}
-    </mesh>
+    </group>
   );
 }
 
@@ -1601,6 +1640,7 @@ export function WixarikaWelcomeDashboard({
             <group position={[0, 0.0, 0]}>
               <DashboardBookCover
                 url={currentBook?.portadaUrl}
+                title={bookTitleText}
                 width={1.96}
                 height={2.36}
               />

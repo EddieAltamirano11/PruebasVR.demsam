@@ -9,9 +9,9 @@ import { BadgeCloseButton } from './BadgeCloseButton.jsx';
 // Color ceremonial unificado para elementos del museo
 const UNIFIED_ICON_COLOR = '#b45309';
 
-// La ficha se colocó 15 % más lejos del centro (3.77 m): se escala lo mismo para conservar su
-// tamaño aparente, y la letra se agrandó encima de eso (se ve más grande que antes).
-export const ARTWORK_MODAL_SCALE = 1.15;
+// La ficha se alejó dos veces 15 % (3.28 m → 3.77 m → 4.34 m): se escala lo mismo para conservar
+// su tamaño aparente, y la letra se agrandó encima de eso (se ve más grande que al inicio).
+export const ARTWORK_MODAL_SCALE = 1.15 * 1.15;
 export const ARTWORK_MODAL_FONTS = { titleMin: 0.22, titleMax: 0.32, subtitle: 0.17, description: 0.215 };
 const MIN_PANEL_HEIGHT = 2.975;
 const TOP_PAD = 0.42; // espacio sobre el título (deja lugar a la X)

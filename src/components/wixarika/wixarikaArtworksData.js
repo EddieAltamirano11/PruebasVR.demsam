@@ -331,12 +331,12 @@ export function getArtworkById(id) {
 
 /**
  * Calcula la posición y orientación del modal monumental frente al cuadro seleccionado.
- * Lo ubica a 3.77 m del centro del museo (otro 15 % más lejos que los 3.28 m anteriores, a pedido del equipo;
- * la ficha se escala ×1.15 en WixarikaArtworkModal para que no se vea más chica)
+ * Lo ubica a 4.34 m del centro del museo (3.28 m → 3.77 m → 4.34 m: dos alejamientos de 15 % pedidos por
+ * el equipo; la ficha se escala igual en WixarikaArtworkModal para que no se vea más chica)
  * a una altura ergonómica de Y = 2.25m, mirando hacia el centro del museo.
  */
 /** Distancia de la ficha (cuadro o platillo) al centro del museo, en metros. */
-export const ARTWORK_MODAL_DISTANCE = 3.77;
+export const ARTWORK_MODAL_DISTANCE = 4.34;
 
 export function calculateArtworkModalTransform(artwork) {
   if (!artwork) {
@@ -358,8 +358,9 @@ export function calculateArtworkModalTransform(artwork) {
     dir.normalize();
   }
 
-  // Posicionar a ARTWORK_MODAL_DISTANCE del centro (3.28 m × 1.15 ≈ 3.77 m). La mesa más cercana
-  // (media luna de Gastronomía) empieza a 4.19 m, así que la ficha siempre queda por delante.
+  // Posicionar a ARTWORK_MODAL_DISTANCE del centro (3.28 m × 1.15 × 1.15 ≈ 4.34 m). La mesa de
+  // Gastronomía (desde 4.19 m) puede quedar delante de la parte baja de la ficha: DrawOnTop la dibuja
+  // siempre encima y la retícula/los clics le dan prioridad (userData.drawOnTop).
   // a una altura ergonómica en Y = 2.25m
   const targetX = dir.x * ARTWORK_MODAL_DISTANCE;
   const targetY = 2.25;

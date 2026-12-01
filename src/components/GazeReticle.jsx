@@ -4,6 +4,7 @@ import * as THREE from 'three';
 import { SoundFX } from '../services/audioService.js';
 import { GazeFuseController, GAZE_FUSE_DEFAULT_DURATION } from '../services/gazeFuseService.js';
 import { isPointerLockedTo } from './PointerLockLook.jsx';
+import { prioritizeOnTopHits } from './DrawOnTop.jsx';
 
 const PHYSICAL_TRIGGER_DEBOUNCE_MS = 260;
 // Punto central: blanco en reposo; en VR crece y se vuelve naranja mientras carga el Gaze Fuse
@@ -111,7 +112,8 @@ export function GazeReticle({
 
     if (objectsToTest.length === 0) return null;
 
-    const intersects = raycaster.current.intersectObjects(objectsToTest, true);
+    // Lo que está en un panel dibujado encima (menú/ficha) tiene prioridad sobre la sala
+    const intersects = prioritizeOnTopHits(raycaster.current.intersectObjects(objectsToTest, true));
     for (let i = 0; i < intersects.length; i++) {
       const candidate = intersects[i].object;
       if (!isVisibleInHierarchy(candidate)) continue;

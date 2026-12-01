@@ -61,3 +61,24 @@ describe('Pendientes del equipo (revisión de la app)', () => {
     expect(script).not.toContain("new TextGeometry('ACERCA DE'");
   });
 });
+
+describe('Paneles dibujados encima: también se seleccionan primero', () => {
+  it('las intersecciones de un panel (menú/ficha) van antes que las de la sala, aunque estén más lejos', async () => {
+    const THREE = await import('three');
+    const { prioritizeOnTopHits } = await import('./DrawOnTop.jsx');
+    const panel = new THREE.Group();
+    panel.userData.drawOnTop = true;
+    const boton = new THREE.Mesh();
+    panel.add(boton);
+    const mesa = new THREE.Mesh();
+    const hits = [
+      { object: mesa, distance: 4.2 },
+      { object: boton, distance: 4.34 }
+    ];
+    const ordered = prioritizeOnTopHits(hits);
+    expect(ordered[0].object).toBe(boton);
+    expect(ordered[1].object).toBe(mesa);
+    // Sin paneles, el orden por distancia no cambia
+    expect(prioritizeOnTopHits([hits[0]])).toEqual([hits[0]]);
+  });
+});

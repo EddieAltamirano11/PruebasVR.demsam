@@ -1,5 +1,5 @@
 import React, { useRef, useState, useCallback, useEffect, Suspense } from 'react';
-import { Canvas, useFrame, useThree } from '@react-three/fiber';
+import { Canvas, useFrame, useThree, events as createPointerEvents } from '@react-three/fiber';
 import { OrbitControls, PerspectiveCamera } from '@react-three/drei';
 import * as THREE from 'three';
 import { MuseumModel } from './MuseumModel.jsx';
@@ -9,7 +9,7 @@ import { StereoVRManager } from './StereoVRManager.jsx';
 import { PointerLockLook } from './PointerLockLook.jsx';
 import { GazeReticle } from './GazeReticle.jsx';
 import { HoverOutline, findOutlineRoot } from './HoverOutline.jsx';
-import { DrawOnTop } from './DrawOnTop.jsx';
+import { DrawOnTop, prioritizeOnTopHits } from './DrawOnTop.jsx';
 import {
   WixarikaWelcomeDashboard,
   WixarikaArtworkModal,
@@ -30,6 +30,8 @@ import {
 } from '../utils/viewerCenter.js';
 
 const INITIAL_LOOK_TARGET = initialLookTarget();
+// Eventos de puntero de R3F con prioridad para los paneles dibujados encima (menú, fichas)
+const panelFirstEvents = (store) => ({ ...createPointerEvents(store), filter: (hits) => prioritizeOnTopHits(hits) });
 // Píxeles de movimiento del mouse (cursor capturado) que cancelan el giro automático
 const USER_LOOK_CANCEL_PX = 12;
 const _center = new THREE.Vector3(...VIEWER_CENTER);
@@ -421,6 +423,7 @@ export function MuseumScene({
       style={{ width: '100%', height: '100%', background: '#0a0f1d' }}
       gl={{ antialias: true, alpha: false, powerPreference: 'high-performance' }}
       dpr={[1, MAX_DPR]}
+      events={panelFirstEvents}
     >
       <VRModeContext.Provider value={vrMode}>
       {/* Rig de camara para modo normal y modo VR:
