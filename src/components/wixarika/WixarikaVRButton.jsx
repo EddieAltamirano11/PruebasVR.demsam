@@ -1,7 +1,7 @@
 import React, { useRef, useEffect } from 'react';
 import * as THREE from 'three';
 import { Text } from './VRText.jsx';
-import { ButtonShadow, HOVER_BLUE } from './ButtonShadow.jsx';
+import { ButtonShadow, ButtonBevel, HOVER_BLUE } from './ButtonShadow.jsx';
 import { SoundFX } from '../../services/audioService.js';
 import { WIXARIKA_VARIANTS, calculateAngularSize } from './wixarikaTheme.js';
 import { TsikuriDiamond } from './TsikuriDiamond.jsx';
@@ -117,7 +117,7 @@ export function WixarikaVRButton({
   return (
     <group position={position} rotation={rotation}>
       {/* Sombra para que se perciba como botón */}
-      {!disabled && <ButtonShadow width={width + 0.035} height={height + 0.035} offset={0.022} />}
+      {!disabled && <ButtonShadow width={width + 0.035} height={height + 0.035} offset={0.03} />}
 
       {/* 1. Marco exterior con relieve 3D y brillo de chaquira (azul al apuntarlo) */}
       <mesh position={[0, 0, -0.003]}>
@@ -152,6 +152,9 @@ export function WixarikaVRButton({
           side={THREE.DoubleSide}
         />
       </mesh>
+
+      {/* Bisel en relieve (luz arriba/izquierda, sombra abajo/derecha) */}
+      {!disabled && <ButtonBevel width={width} height={height} thickness={Math.min(0.03, height * 0.11)} />}
 
       {/* 4. Rombos protectores Tsikuri en las 4 esquinas */}
       {showDiamonds && (

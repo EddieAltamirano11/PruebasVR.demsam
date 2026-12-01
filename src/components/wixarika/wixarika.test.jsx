@@ -335,13 +335,13 @@ describe('Wixárika VR Design System - Contrast & Angular Ergonomics', () => {
       expect(findArtworkByNodeName('unknown_mesh')).toBeNull();
     });
 
-    it('calculateArtworkModalTransform accurately positions modal at 3.28m from center facing inward (+15% distance)', () => {
+    it('calculateArtworkModalTransform positions modal at 3.77m from center facing inward (+15% distance)', () => {
       const tatewari = WIXARIKA_ARTWORKS[0];
       const transform = calculateArtworkModalTransform(tatewari);
 
-      // Distancia euclídea horizontal desde el centro [0, 0] debe ser 3.28m (15% más alejado del centro)
+      // Distancia euclídea horizontal desde el centro [0, 0] debe ser 3.77m (otro 15% más alejado del centro)
       const dist = Math.hypot(transform.position[0], transform.position[2]);
-      expect(dist).toBeCloseTo(3.28, 2);
+      expect(dist).toBeCloseTo(3.77, 2);
 
       // Altura ergonómica Y = 2.25m
       expect(transform.position[1]).toBeCloseTo(2.25, 2);
@@ -409,11 +409,11 @@ describe('Wixárika VR Design System - Contrast & Angular Ergonomics', () => {
   });
 
   describe('Architectural Redesign: Wall Triggers, Single Active Menu, and Modal Distance (+15%)', () => {
-    it('positions all 9 sacred artwork modals (6 deities, 3 feasts) exactly 3.28m from center (+15% distance)', () => {
+    it('positions all 9 sacred artwork modals (6 deities, 3 feasts) exactly 3.77m from center (+15% distance)', () => {
       WIXARIKA_ARTWORKS.forEach((artwork) => {
         const transform = calculateArtworkModalTransform(artwork);
         const dist = Math.hypot(transform.position[0], transform.position[2]);
-        expect(dist).toBeCloseTo(3.28, 2);
+        expect(dist).toBeCloseTo(3.77, 2);
         expect(transform.position[1]).toBeCloseTo(2.25, 2);
         // La normal debe mirar hacia el centro: [0, atan2(-x, -z), 0]
         const expectedAngleY = Math.atan2(-transform.position[0], -transform.position[2]);

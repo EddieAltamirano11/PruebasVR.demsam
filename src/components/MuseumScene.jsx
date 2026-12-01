@@ -9,6 +9,7 @@ import { StereoVRManager } from './StereoVRManager.jsx';
 import { PointerLockLook } from './PointerLockLook.jsx';
 import { GazeReticle } from './GazeReticle.jsx';
 import { HoverOutline, findOutlineRoot } from './HoverOutline.jsx';
+import { DrawOnTop } from './DrawOnTop.jsx';
 import {
   WixarikaWelcomeDashboard,
   WixarikaArtworkModal,
@@ -465,6 +466,7 @@ export function MuseumScene({
           la cámara principal se reasignaba y OrbitControls se recreaba mirando a Bienvenida
           (en 2D la ficha del platillo quedaba a la espalda del visitante). */}
       {showButtons && !activeArtwork && (
+        <DrawOnTop>
         <Suspense fallback={null}>
         <WixarikaWelcomeDashboard
           position={[0, 2.30, 3.75]}
@@ -481,10 +483,12 @@ export function MuseumScene({
           hoveredId={hoveredId}
         />
         </Suspense>
+        </DrawOnTop>
       )}
 
       {/* Tutorial inicial de la Experiencia VR (letra grande, frente al visitante) */}
       {vrMode && showVRTutorial && (
+        <DrawOnTop>
         <Suspense fallback={null}>
           <WixarikaVRTutorialPanel
             onClose={onCloseVRTutorial}
@@ -492,6 +496,7 @@ export function MuseumScene({
             unregisterMesh={unregisterMesh}
           />
         </Suspense>
+        </DrawOnTop>
       )}
 
       {/* Marco azul sobre el cuadro / botón / platillo del GLB al que apunta el punto central */}
@@ -501,6 +506,7 @@ export function MuseumScene({
 
       {/* Ventana Modal Monumental del Cuadro Seleccionado (Opción C: frente a la mirada del usuario) */}
       {activeArtwork && (
+        <DrawOnTop>
         <Suspense fallback={null}>
           <DynamicArtworkModal
             artwork={activeArtwork}
@@ -510,6 +516,7 @@ export function MuseumScene({
             unregisterMesh={unregisterMesh}
           />
         </Suspense>
+        </DrawOnTop>
       )}
 
       {/* Reticula Central con Gaze Fuse calibrado a 2.0 segundos + gatillo físico Homido Grab / WebXR */}

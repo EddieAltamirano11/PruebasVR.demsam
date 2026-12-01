@@ -9,6 +9,15 @@ import { BadgeCloseButton } from './BadgeCloseButton.jsx';
 // Color ceremonial unificado para elementos del museo
 const UNIFIED_ICON_COLOR = '#b45309';
 
+// La ficha se colocó 15 % más lejos del centro (3.77 m): se escala lo mismo para conservar su
+// tamaño aparente, y la letra se agrandó encima de eso (se ve más grande que antes).
+export const ARTWORK_MODAL_SCALE = 1.15;
+export const ARTWORK_MODAL_FONTS = { titleMin: 0.22, titleMax: 0.32, subtitle: 0.17, description: 0.215 };
+const MIN_PANEL_HEIGHT = 2.975;
+const TOP_PAD = 0.42; // espacio sobre el título (deja lugar a la X)
+const BOTTOM_PAD = 0.3;
+const BOX_PAD = 0.13; // margen interno del recuadro de la descripción
+
 /**
  * Subcomponente para renderizar la fotografía de la obra.
  * Prioriza la textura directa ya cargada en la escena 3D (artwork.texture);
@@ -95,16 +104,17 @@ export function WixarikaArtworkModal({
   hoveredId,
   fuseProgress = 0
 }) {
-  // Dimensiones ajustadas: espacio vertical reducido 15% (2.975m) y horizontal aumentado 10% (7.04m)
+  // Ancho fijo (7.04 m); la altura crece lo necesario para la descripción con letra grande
   const panelWidth = 7.04;
-  const panelHeight = 2.975;
   const bgMeshRef = useRef();
-  // Altura real (medida por troika) del título y del subtítulo para apilar sin encimarse
+  // Altura real (medida por troika) de título, subtítulo y descripción para apilar sin encimarse
   const [titleHeight, setTitleHeight] = useState(null);
   const [subtitleHeight, setSubtitleHeight] = useState(null);
+  const [descHeight, setDescHeight] = useState(null);
   useEffect(() => {
     setTitleHeight(null);
     setSubtitleHeight(null);
+    setDescHeight(null);
   }, [artwork?.id, artwork?.title]);
 
   // Registro del fondo del modal como bloqueador visual y de raycast
@@ -136,23 +146,34 @@ export function WixarikaArtworkModal({
   const dividerX = -panelWidth / 2 + leftColWidth; // -3.52 + 2.645 = -0.875m
   const rightColX = dividerX + rightColWidth / 2; // -0.875 + 2.1975 = +1.3225m
 
-  // Encabezado: el título se reduce para caber en un renglón si es largo (mín. 0.19 m) y el
-  // subtítulo y la línea dorada se colocan debajo de la altura medida del título.
+  // Encabezado: el título se reduce para caber en un renglón si es largo y todo se apila de
+  // arriba hacia abajo según la altura medida de cada bloque (con estimaciones mientras se mide).
+  const F = ARTWORK_MODAL_FONTS;
   const titleText = artwork.title || '';
   const titleMaxWidth = rightColWidth * 0.76;
-  const titleFontSize = THREE.MathUtils.clamp(titleMaxWidth / (Math.max(titleText.length, 1) * 0.62), 0.19, 0.27);
-  const titleTop = 1.05;
-  const titleBottom = titleTop - (titleHeight ?? titleFontSize * 1.2);
-  const subtitleTop = titleBottom - 0.07;
-  const subtitleBottom = subtitleTop - (subtitleHeight ?? 0.18);
-  const dividerY = Math.max(0.34, subtitleBottom - 0.06);
+  const titleFontSize = THREE.MathUtils.clamp(titleMaxWidth / (Math.max(titleText.length, 1) * 0.62), F.titleMin, F.titleMax);
+  const descMaxWidth = rightColWidth * 0.86;
+  const descText = artwork.description || '';
+  const estDescLines = Math.max(1, Math.ceil(descText.length / (descMaxWidth / (F.description * 0.5))));
+  const tH = titleHeight ?? titleFontSize * 1.1;
+  const sH = subtitleHeight ?? F.subtitle * 1.25;
+  const dH = descHeight ?? estDescLines * F.description * 1.4;
+  const boxHeight = dH + BOX_PAD * 2;
+  const contentHeight = TOP_PAD + tH + 0.07 + sH + 0.07 + 0.11 + boxHeight + BOTTOM_PAD;
+  const panelHeight = Math.max(MIN_PANEL_HEIGHT, contentHeight);
+
+  const titleTop = panelHeight / 2 - TOP_PAD;
+  const subtitleTop = titleTop - tH - 0.07;
+  const dividerY = subtitleTop - sH - 0.07;
+  const boxTop = dividerY - 0.11;
+  const boxCenterY = boxTop - boxHeight / 2;
   const measure = (setter) => (troika) => {
     const b = troika?.textRenderInfo?.blockBounds;
     if (b) setter(b[3] - b[1]);
   };
 
   return (
-    <group position={position} rotation={rotation}>
+    <group position={position} rotation={rotation} scale={ARTWORK_MODAL_SCALE}>
       {/* 1. Marco exterior ceremonial de madera de nogal */}
       <mesh position={[0, 0, -0.004]}>
         <planeGeometry args={[panelWidth + 0.08, panelHeight + 0.08]} />
@@ -262,7 +283,7 @@ export function WixarikaArtworkModal({
           {/* Subtítulo: Texto del alias que antes iba debajo de la foto */}
           <Text
             position={[0, subtitleTop, 0]}
-            fontSize={0.145}
+            fontSize={F.subtitle}
             color="#78350f"
             anchorX="center"
             anchorY="top"
@@ -282,28 +303,29 @@ export function WixarikaArtworkModal({
           </mesh>
         </group>
 
-        {/* 2. Recuadro de Descripción (mantiene tamaño del contenedor con letra maximizada de máx 4 líneas) */}
-        <group position={[0, -0.32, 0]}>
+        {/* 2. Recuadro de Descripción: crece con el texto (letra grande) */}
+        <group position={[0, boxCenterY, 0]}>
           <mesh position={[0, 0, -0.001]}>
-            <planeGeometry args={[rightColWidth * 0.94, 1.24]} />
+            <planeGeometry args={[rightColWidth * 0.94, boxHeight]} />
             <meshBasicMaterial color="#f4ebd8" side={THREE.DoubleSide} />
           </mesh>
           <mesh position={[0, 0, -0.002]}>
-            <planeGeometry args={[rightColWidth * 0.94 + 0.03, 1.27]} />
+            <planeGeometry args={[rightColWidth * 0.94 + 0.03, boxHeight + 0.03]} />
             <meshBasicMaterial color="#c69214" side={THREE.DoubleSide} />
           </mesh>
 
           <Text
-            position={[-rightColWidth * 0.43, 0, 0.002]}
-            fontSize={0.175}
+            position={[-rightColWidth * 0.43, boxHeight / 2 - BOX_PAD, 0.002]}
+            fontSize={F.description}
             color="#1c1917"
             anchorX="left"
-            anchorY="middle"
-            maxWidth={rightColWidth * 0.86}
+            anchorY="top"
+            maxWidth={descMaxWidth}
             textAlign="left"
             lineHeight={1.40}
+            onSync={measure(setDescHeight)}
           >
-            {artwork.description}
+            {descText}
           </Text>
         </group>
       </group>

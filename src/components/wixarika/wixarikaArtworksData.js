@@ -331,9 +331,13 @@ export function getArtworkById(id) {
 
 /**
  * Calcula la posición y orientación del modal monumental frente al cuadro seleccionado.
- * Lo ubica a 3.28m del centro del museo (15% más alejado del centro para óptimo campo de visión en VR)
+ * Lo ubica a 3.77 m del centro del museo (otro 15 % más lejos que los 3.28 m anteriores, a pedido del equipo;
+ * la ficha se escala ×1.15 en WixarikaArtworkModal para que no se vea más chica)
  * a una altura ergonómica de Y = 2.25m, mirando hacia el centro del museo.
  */
+/** Distancia de la ficha (cuadro o platillo) al centro del museo, en metros. */
+export const ARTWORK_MODAL_DISTANCE = 3.77;
+
 export function calculateArtworkModalTransform(artwork) {
   if (!artwork) {
     return { position: [0, 2.25, 4.31], rotation: [0, Math.PI, 0] };
@@ -354,11 +358,12 @@ export function calculateArtworkModalTransform(artwork) {
     dir.normalize();
   }
 
-  // Posicionar a 3.28m del centro del museo (15% más alejado del centro: 2.85 * 1.15 = 3.2775m -> 3.28m)
+  // Posicionar a ARTWORK_MODAL_DISTANCE del centro (3.28 m × 1.15 ≈ 3.77 m). La mesa más cercana
+  // (media luna de Gastronomía) empieza a 4.19 m, así que la ficha siempre queda por delante.
   // a una altura ergonómica en Y = 2.25m
-  const targetX = dir.x * 3.28;
+  const targetX = dir.x * ARTWORK_MODAL_DISTANCE;
   const targetY = 2.25;
-  const targetZ = dir.z * 3.28;
+  const targetZ = dir.z * ARTWORK_MODAL_DISTANCE;
 
   // Orientar hacia el centro del museo: la normal frontal (+Z) debe mirar hacia [0, 0, 0]
   // angleY = Math.atan2(-dir.x, -dir.z)

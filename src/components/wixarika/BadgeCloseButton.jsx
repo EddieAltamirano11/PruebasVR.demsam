@@ -3,7 +3,7 @@ import * as THREE from 'three';
 import { SoundFX } from '../../services/audioService.js';
 import { TsikuriDiamond } from './TsikuriDiamond.jsx';
 import { LucideVRIcon } from './LucideVRIcon.jsx';
-import { ButtonShadow, HOVER_BLUE } from './ButtonShadow.jsx';
+import { ButtonShadow, ButtonBevel, HOVER_BLUE } from './ButtonShadow.jsx';
 
 const UNIFIED_ICON_COLOR = '#b45309';
 
@@ -50,7 +50,7 @@ export function BadgeCloseButton({
   return (
     <group position={position}>
       {/* Sombra para que se perciba como botón */}
-      <ButtonShadow width={size + 0.024} height={size + 0.024} offset={0.022} />
+      <ButtonShadow width={size + 0.024} height={size + 0.024} offset={0.03} />
 
       {/* Marco exterior dorado (azul y más grueso al apuntarlo) */}
       <mesh position={[0, 0, -0.001]}>
@@ -74,6 +74,9 @@ export function BadgeCloseButton({
           side={THREE.DoubleSide}
         />
       </mesh>
+
+      {/* Bisel en relieve (luz arriba/izquierda, sombra abajo/derecha) */}
+      <ButtonBevel width={size} height={size} thickness={size * 0.08} />
 
       {/* Rombos protectores Tsikuri diminutos en esquinas */}
       <group position={[0, 0, 0.002]}>

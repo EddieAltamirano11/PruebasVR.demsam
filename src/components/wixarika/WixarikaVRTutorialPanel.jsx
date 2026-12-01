@@ -5,16 +5,18 @@ import * as THREE from 'three';
 import { WixarikaVRButton } from './WixarikaVRButton.jsx';
 
 const PANEL_W = 3.0;
-const PANEL_H = 1.75;
+const PANEL_H = 2.1;
 const DISTANCE = 2.4; // m frente al visitante (letra de ~2.7° de alto: se lee sin esfuerzo en el visor)
 const REFOLLOW_ANGLE = THREE.MathUtils.degToRad(50); // si se aleja más, el panel vuelve al frente
 
 /**
- * Tutorial VR mínimo: dos frases cortas, letra grande y sin íconos (los íconos parecían botones).
+ * Tutorial VR mínimo: frases cortas, letra grande y sin íconos (los íconos parecían botones).
+ * Incluye que también se puede usar el botón del visor (Homido Grab / Cardboard).
  */
 export const VR_TUTORIAL_STEPS = [
   'Mueve la cabeza para mirar.',
-  'Mira una imagen 2 segundos para abrirla.'
+  'Mira una imagen 2 segundos para abrirla.',
+  'O pulsa el botón del visor.'
 ];
 
 /**
@@ -97,7 +99,7 @@ export function WixarikaVRTutorialPanel({ onClose, registerMesh, unregisterMesh 
       {VR_TUTORIAL_STEPS.map((line, i) => (
         <Text
           key={line}
-          position={[0, 0.42 - i * 0.36, 0.005]}
+          position={[0, 0.62 - i * 0.36, 0.005]}
           fontSize={0.135}
           color="#1c1917"
           anchorX="center"

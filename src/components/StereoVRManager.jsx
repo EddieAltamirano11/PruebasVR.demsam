@@ -49,8 +49,10 @@ const distortionVertex = /* glsl */ `
 `;
 
 // Compone ambos ojos en pantalla: centra cada imagen en su lente, aplica distorsión de barril
-// (compensa la curvatura de los lentes) y deja en negro todo lo que queda fuera del círculo
-// visible de cada ojo, igual que el modo Cardboard de Android.
+// (compensa la curvatura de los lentes) y deja en negro lo que queda fuera del campo de visión
+// RECTANGULAR de cada ojo. Al pasar ese rectángulo por la distorsión, en pantalla queda un
+// rectángulo con bordes curvos que llena casi toda la mitad de la pantalla: la misma forma que
+// dibuja el modo Cardboard nativo de Android (antes se recortaba en círculo y se veía menos imagen).
 const distortionFragment = /* glsl */ `
   uniform sampler2D tLeft;
   uniform sampler2D tRight;
@@ -81,9 +83,10 @@ const distortionFragment = /* glsl */ `
     float r2 = dot(t, t);
     // Distorsión de barril: tangente en el mundo virtual
     vec2 w = t * (1.0 + uK1 * r2 + uK2 * r2 * r2);
-    float wr = length(w);
+    // Borde del campo de visión rectangular del ojo (en tangentes del mundo virtual)
+    float edge = max(abs(w.x), abs(w.y));
 
-    if (wr > uTanHalfFov) {
+    if (edge > uTanHalfFov) {
       gl_FragColor = vec4(0.0, 0.0, 0.0, 1.0);
       return;
     }
@@ -91,8 +94,8 @@ const distortionFragment = /* glsl */ `
     vec2 uv = 0.5 + 0.5 * (w / uTanHalfFov);
     vec4 color = isLeft ? texture2D(tLeft, uv) : texture2D(tRight, uv);
 
-    // Viñeta suave en el borde del círculo visible
-    float vignette = 1.0 - smoothstep(uTanHalfFov * 0.90, uTanHalfFov, wr);
+    // Viñeta suave solo en la orilla del área visible (como en Cardboard)
+    float vignette = 1.0 - smoothstep(uTanHalfFov * 0.95, uTanHalfFov, edge);
     gl_FragColor = vec4(color.rgb * vignette, 1.0);
 
     #include <tonemapping_fragment>

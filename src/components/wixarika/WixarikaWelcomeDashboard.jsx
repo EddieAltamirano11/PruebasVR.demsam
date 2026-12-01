@@ -1,6 +1,6 @@
 import React, { useRef, useState, useEffect, useCallback } from 'react';
 import { Text } from './VRText.jsx';
-import { ButtonShadow, HOVER_BLUE } from './ButtonShadow.jsx';
+import { ButtonShadow, ButtonBevel, HOVER_BLUE } from './ButtonShadow.jsx';
 import { SoundFX } from '../../services/audioService.js';
 import { TsikuriDiamond } from './TsikuriDiamond.jsx';
 import { LucideVRIcon } from './LucideVRIcon.jsx';
@@ -600,7 +600,7 @@ function DashboardTile({
   return (
     <group position={position}>
       {/* Sombra para que la tarjeta se perciba como botón */}
-      <ButtonShadow width={width + 0.03} height={height + 0.03} offset={0.05} opacity={0.42} />
+      <ButtonShadow width={width + 0.03} height={height + 0.03} offset={0.06} opacity={0.5} />
 
       {/* Marco de oro bruñido exterior (azul y más grueso al apuntarlo) */}
       <mesh position={[0, 0, -0.001]}>
@@ -619,6 +619,9 @@ function DashboardTile({
         <planeGeometry args={[width, height]} />
         <meshBasicMaterial color={currentBg} />
       </mesh>
+
+      {/* Bisel en relieve (luz arriba/izquierda, sombra abajo/derecha) */}
+      <ButtonBevel width={width} height={height} />
 
       {/* Rombos protectores Tsikuri en esquinas */}
       <group position={[0, 0, 0.003]}>

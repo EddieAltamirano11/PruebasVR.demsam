@@ -18,7 +18,9 @@ describe('Pendientes del equipo (revisión de la app)', () => {
       expect(steps.length).toBeLessThanOrEqual(4);
       steps.forEach((line) => expect(line.split(' ').length).toBeLessThanOrEqual(9));
     }
-    expect(VR_TUTORIAL_STEPS).toHaveLength(2);
+    expect(VR_TUTORIAL_STEPS).toHaveLength(3);
+    // En VR se menciona que también se puede usar el botón del visor
+    expect(VR_TUTORIAL_STEPS.some((l) => /botón del visor/i.test(l))).toBe(true);
   });
 
   it('sin internet el video muestra un aviso neutro, no un error técnico', () => {
