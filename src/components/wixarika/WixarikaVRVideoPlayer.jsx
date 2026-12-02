@@ -262,6 +262,11 @@ export function WixarikaVRVideoPlayer({
       });
     };
     window.addEventListener('online', onOnline);
+    // Al salir de la experiencia (VR o 2D) se detiene cualquier video
+    const onStopMedia = () => {
+      if (!el.paused) el.pause();
+    };
+    window.addEventListener('wixarika:stop-media', onStopMedia);
 
     el.addEventListener('loadedmetadata', onLoadedMetadata);
     el.addEventListener('durationchange', onDurationChange);
@@ -286,6 +291,7 @@ export function WixarikaVRVideoPlayer({
     return () => {
       window.removeEventListener('wixarika:ambient-start', onAmbientStart);
       window.removeEventListener('online', onOnline);
+      window.removeEventListener('wixarika:stop-media', onStopMedia);
       if (pendingMetaCleanupRef.current) {
         pendingMetaCleanupRef.current();
         pendingMetaCleanupRef.current = null;
@@ -648,13 +654,13 @@ export function WixarikaVRVideoPlayer({
           <group position={[0, timeY, 0.014]}>
             <WixarikaVRButton
               id="btn-video-play"
-              label={isPlaying ? 'Pausar' : 'Iniciar'}
+              label={undefined}
               iconName={isPlaying ? 'pause' : 'play'}
               variant="cantera"
               active={isPlaying}
-              width={1.30}
-              height={0.28}
-              position={[-1.55, 0, 0]}
+              width={0.50}
+              height={0.38}
+              position={[-2.30, 0, 0]}
               onClick={handleTogglePlay}
               onRegister={onRegister}
               onUnregister={onUnregister}
@@ -666,13 +672,13 @@ export function WixarikaVRVideoPlayer({
             />
             <WixarikaVRButton
               id="btn-video-mute"
-              label={isMuted ? 'Silencio' : 'Audio'}
+              label={undefined}
               iconName={isMuted ? 'volume-x' : 'volume-2'}
               variant="cantera"
               active={isMuted}
-              width={1.30}
-              height={0.28}
-              position={[-0.10, 0, 0]}
+              width={0.50}
+              height={0.38}
+              position={[-1.66, 0, 0]}
               onClick={handleToggleMute}
               onRegister={onRegister}
               onUnregister={onUnregister}
@@ -687,13 +693,13 @@ export function WixarikaVRVideoPlayer({
           <group position={[0, -1.28, 0.014]}>
             <WixarikaVRButton
               id="btn-video-play"
-              label={isPlaying ? 'Pausar' : 'Iniciar'}
+              label={undefined}
               iconName={isPlaying ? 'pause' : 'play'}
               variant="cantera"
               active={isPlaying}
-              width={0.96}
-              height={0.20}
-              position={[-1.05, 0, 0]}
+              width={0.32}
+              height={0.24}
+              position={[-0.70, 0, 0]}
               onClick={handleTogglePlay}
               onRegister={onRegister}
               onUnregister={onUnregister}
@@ -705,13 +711,13 @@ export function WixarikaVRVideoPlayer({
             />
             <WixarikaVRButton
               id="btn-video-mute"
-              label={isMuted ? 'Silencio' : 'Audio'}
+              label={undefined}
               iconName={isMuted ? 'volume-x' : 'volume-2'}
               variant="cantera"
               active={isMuted}
-              width={0.96}
-              height={0.20}
-              position={[0, 0, 0]}
+              width={0.32}
+              height={0.24}
+              position={[-0.30, 0, 0]}
               onClick={handleToggleMute}
               onRegister={onRegister}
               onUnregister={onUnregister}
@@ -743,13 +749,13 @@ export function WixarikaVRVideoPlayer({
           <group position={[0, -0.88, 0.014]}>
             <WixarikaVRButton
               id="btn-video-play"
-              label={isPlaying ? 'Pausar' : 'Iniciar'}
+              label={undefined}
               iconName={isPlaying ? 'pause' : 'play'}
               variant="cantera"
               active={isPlaying}
-              width={0.80}
-              height={0.20}
-              position={[-0.86, 0, 0]}
+              width={0.32}
+              height={0.24}
+              position={[-0.70, 0, 0]}
               onClick={handleTogglePlay}
               onRegister={onRegister}
               onUnregister={onUnregister}
@@ -761,13 +767,13 @@ export function WixarikaVRVideoPlayer({
             />
             <WixarikaVRButton
               id="btn-video-mute"
-              label={isMuted ? 'Silencio' : 'Audio'}
+              label={undefined}
               iconName={isMuted ? 'volume-x' : 'volume-2'}
               variant="cantera"
               active={isMuted}
-              width={0.80}
-              height={0.20}
-              position={[0, 0, 0]}
+              width={0.32}
+              height={0.24}
+              position={[-0.30, 0, 0]}
               onClick={handleToggleMute}
               onRegister={onRegister}
               onUnregister={onUnregister}

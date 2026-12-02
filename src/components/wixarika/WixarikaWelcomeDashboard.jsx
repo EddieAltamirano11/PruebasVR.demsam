@@ -938,13 +938,13 @@ export function WixarikaWelcomeDashboard({
 
             <WixarikaVRButton
               id="btn-dash-audio"
-              label={isAudioActive ? 'Audio: activo' : 'Audio cultural'}
+              label={undefined}
               iconName={isAudioActive ? 'volume-2' : 'volume-x'}
               variant="cantera"
               active={isAudioActive}
-              width={1.60}
-              height={0.34}
-              position={[2.20, 0, 0.004]}
+              width={0.56}
+              height={0.42}
+              position={[2.62, 0, 0.004]}
               onClick={handleToggleAudio}
               registerMesh={registerMesh}
               unregisterMesh={unregisterMesh}

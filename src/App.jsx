@@ -212,6 +212,15 @@ function AppContent() {
     return { ok: true, mode: 'stereo' };
   }, []);
 
+  // Al salir de la experiencia (VR o 2D) se detiene todo el sonido: audio cultural y videos,
+  // y se cierra el menú abierto (antes seguían sonando detrás de la pantalla de inicio)
+  useEffect(() => {
+    if (experience !== null) return;
+    SoundFX.pauseAmbient();
+    window.dispatchEvent(new globalThis.CustomEvent('wixarika:stop-media'));
+    setShowButtons(false);
+  }, [experience]);
+
   // Si una sesión WebXR inmersiva termina desde el visor, regresar también al selector
   const prevVrModeRef = useRef(vrMode);
   useEffect(() => {
