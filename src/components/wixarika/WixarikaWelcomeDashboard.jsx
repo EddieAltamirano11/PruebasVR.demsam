@@ -11,6 +11,8 @@ import * as THREE from 'three';
 import { DEFAULT_WIXARIKA_BOOKS } from './WixarikaVRBookPanel.jsx';
 import { fetchRecommendedBooks } from '../../services/bookService.js';
 import { DEVELOPERS } from './developersData.js';
+import { SOURCES, REFERENCES_BY_CATEGORY, linkDomain } from './referencesData.js';
+import { openExternalLink } from '../../utils/externalLink.js';
 import { TUTORIAL_2D_MOUSE_STEPS } from '../Tutorial2D.jsx';
 import { VR_TUTORIAL_STEPS } from './WixarikaVRTutorialPanel.jsx';
 
@@ -186,128 +188,26 @@ function ReferenceCardImage({ url, width = 2.40, height = 1.28, frameColor = '#c
  * Mismas imágenes que los cuadros para Deidades y Fiestas;
  * links genéricos e iconos para Gastronomía según especificación.
  */
-export const WIXARIKA_REFERENCES = {
-  deidades: [
-    {
-      id: 'ref-deidad-tatewari',
-      title: 'TATEWARI · NUESTRO ABUELO FUEGO',
-      image: '/texturas/tatewari_nierika.png',
-      reference: 'Colección Etnográfica del Museo Nacional de Antropología (INAH). Nierika ceremonial de estambre sobre madera.',
-      link: 'https://www.mna.inah.gob.mx'
-    },
-    {
-      id: 'ref-deidad-tayau',
-      title: 'TAYAU · NUESTRO PADRE SOL',
-      image: '/texturas/tayau_sol_nierika.png',
-      reference: 'Acervo Etnográfico del Centro Cultural de las Huastecas e INAH Nayarit. Cuadro sagrado de Wirikuta.',
-      link: 'https://lugares.inah.gob.mx'
-    },
-    {
-      id: 'ref-deidad-kauyumari',
-      title: 'KAUYUMARI · VENADO AZUL',
-      image: '/texturas/kauyumari_venado_nierika.jpg',
-      reference: 'Archivo Etnográfico INPI. Tabla sagrada de estambre elaborada por Mara\'akames de Santa Catarina Cuexcomatitlán.',
-      link: 'https://www.gob.mx/inpi'
-    },
-    {
-      id: 'ref-deidad-takutsi',
-      title: 'TAKUTSI NAKAWE · ABUELA CRECIMIENTO',
-      image: '/texturas/takutsi_nakawe_nierika.jpg',
-      reference: 'Acervo Etnológico del Museo Regional de Nayarit (INAH). Nierika tradicional de la Madre de la Tierra y la Fertilidad.',
-      link: 'https://inah.gob.mx'
-    },
-    {
-      id: 'ref-deidad-niwetsika',
-      title: 'TATEI NIWETSIKA · MADRE DEL MAÍZ',
-      image: '/texturas/tatei_niwetsika_nierika.jpg',
-      reference: 'Consejo Estatal para la Cultura y las Artes de Nayarit (CECAN) & INAH. Ofrenda ritual del maíz cósmico.',
-      link: 'http://cecan.nayarit.gob.mx'
-    },
-    {
-      id: 'ref-deidad-haramara',
-      title: 'TATEI HARAMARA · NUESTRA MADRE EL OCÉANO',
-      image: '/texturas/tatei_haramara_mar_nierika.jpg',
-      reference: 'Archivo Fotográfico Comunitario del Gran Nayar & Santuario Marino de Waxiewe (San Blas, Nayarit).',
-      link: 'https://lugares.inah.gob.mx'
-    }
-  ],
-  fiestas: [
-    {
-      id: 'ref-fiesta-tambor',
-      title: 'FIESTA DEL TAMBOR · NAMAWITA NEIXA',
-      image: '/texturas/cuadro_fiesta_tambor.jpg',
-      reference: 'Registro Etnográfico de Fiestas y Rituales del Kalihuey (INAH Nayarit). Fototeca Nacional INAH, Fondo Culturas Indígenas.',
-      link: 'https://mediateca.inah.gob.mx'
-    },
-    {
-      id: 'ref-fiesta-tatei',
-      title: 'TATEI NEIXA · PRIMEROS FRUTOS',
-      image: '/texturas/cuadro_fiesta_tatei_neixa.jpg',
-      reference: 'Acervo de Tradiciones Vivas del Gran Nayar (INPI). Documentación ceremonial del Kalihuey en la Sierra Madre Occidental.',
-      link: 'https://www.gob.mx/inpi'
-    },
-    {
-      id: 'ref-fiesta-hikuri',
-      title: 'HIKURI NEIXA · DANZA SAGRADA DEL PEYOTE',
-      image: '/texturas/cuadro_fiesta_hikuri_neixa.jpg',
-      reference: 'Registro Audiovisual y Etnográfico de la Ruta Huicot (CECAN / INAH). Ceremonia comunitaria del retorno de Wirikuta.',
-      link: 'http://cecan.nayarit.gob.mx'
-    }
-  ],
-  gastronomia: [
-    {
-      id: 'ref-gastro-tortillas',
-      title: 'TORTILLAS DE MAÍZ CRIOLLO',
-      image: '/gastronomia/gastro_tortillas.png',
-      reference: 'El Souvenir. Tradición culinaria y maíz criollo azul en los coamiles de Nayarit.',
-      link: 'https://elsouvenir.com/la-cultura-huichol-de-la-sierra-wirrarika-de-nayarit/'
-    },
-    {
-      id: 'ref-gastro-tamales',
-      title: 'TAMALES DE TOTOMOXLE',
-      image: '/gastronomia/gastro_tamales.jpg',
-      reference: 'Fundación Causa Azul. Tamales ceremoniales envueltos en hojas de totomoxtle.',
-      link: 'https://www.fundacioncausaazul.org/es-es/blog/detras-de-una-artesania/honrando-la-memoria-cosmovision-wixarika'
-    },
-    {
-      id: 'ref-gastro-atole',
-      title: 'ATOLE SECO DE MAÍZ (NAWÁ)',
-      image: '/gastronomia/gastro_atole.jpg',
-      reference: 'Registro Comunitario. Preparación tradicional de atole seco de maíz en jícaras.',
-      link: 'https://www.youtube.com/watch?v=meHGpPLrDaU'
-    },
-    {
-      id: 'ref-gastro-maiz',
-      title: 'MAÍZ TOSTADO Y MAÍCES CRIOLLOS',
-      image: '/gastronomia/gastro_maiz_tostado.jpg',
-      reference: 'Fundación Causa Azul & El Souvenir. Maíz criollo sagrado y bastimento para Wirikuta.',
-      link: 'https://www.fundacioncausaazul.org/es-es/blog/detras-de-una-artesania/honrando-la-memoria-cosmovision-wixarika'
-    }
-  ],
-  // Videos de YouTube usados como referencia. Formato de cada entrada:
-  // { id, title, link: 'https://www.youtube.com/watch?v=...', reference: 'Canal / fuente' }
-  // La miniatura se obtiene automáticamente de YouTube (ver getReferenceImage).
-  videos: [
-    {
-      id: 'ref-video-tambor',
-      title: 'NAYARIT: CEREMONIA WIXARIKA DEL TAMBOR',
-      reference: 'Serie "Nuestras Raíces". "Nayarit: Ceremonia Wixarika del tambor". Video en YouTube.',
-      link: 'https://youtu.be/inUzeIlj9P0'
-    },
-    {
-      id: 'ref-video-ojo-de-dios',
-      title: 'LOS WIXÁRIKA: ¿QUÉ ES EL OJO DE DIOS?',
-      reference: '"Los Wixárika, un pueblo lleno de magia que conserva tradiciones ancestrales: ¿Qué es el ojo de Dios?". Video en YouTube.',
-      link: 'https://youtu.be/zR0z1gkvVHA'
-    },
-    {
-      id: 'ref-video-musica-wirikuta',
-      title: 'MÚSICA TRADICIONAL WIXÁRIKA · WIRIKUTA',
-      reference: '"Música tradicional wixárika | Wixárika | Wirikuta". Video en YouTube.',
-      link: 'https://youtu.be/DahwRdDXiTQ'
-    }
-  ]
-};
+/**
+ * Referencias de cada categoría, generadas desde las fuentes verificadas (referencesData.js):
+ * título = cita (autor y año), referencia = APA 7, enlace = botón "Ver fuente", imagen = portada
+ * del documento o miniatura del video.
+ */
+export const WIXARIKA_REFERENCES = Object.fromEntries(
+  Object.entries(REFERENCES_BY_CATEGORY).map(([category, ids]) => [
+    category,
+    ids
+      .filter((id) => SOURCES[id])
+      .map((id) => ({
+        id: `ref-${id}`,
+        sourceId: id,
+        title: SOURCES[id].cita,
+        reference: SOURCES[id].apa,
+        link: SOURCES[id].url,
+        image: SOURCES[id].cover || null
+      }))
+  ])
+);
 
 /** Extrae el ID de un enlace de YouTube (watch?v=, youtu.be/, shorts/, embed/). */
 export const getYouTubeId = (link) => {
@@ -386,7 +286,7 @@ function AutoFitText({ children, fontSize, maxHeight, minScale = 0.7, onHeight, 
   );
 }
 
-function ReferenceCardText({ title, reference, link, top = 0, width = 2.36, maxHeight = 1.10 }) {
+function ReferenceCardText({ title, reference, link, top = 0, width = 2.36, maxHeight = 1.10, showLinkText = false }) {
   const GAP = 0.05;
   // Tamaños base equiparables al resto de menús (títulos de cards 0.14–0.15)
   const BASE_TITLE = 0.150;
@@ -405,7 +305,7 @@ function ReferenceCardText({ title, reference, link, top = 0, width = 2.36, maxH
   };
 
   // Si el bloque completo no cabe en la card, reducir la escala poco a poco hasta que quepa
-  const totalHeight = heights.title + GAP + heights.reference + (link ? GAP + heights.link : 0);
+  const totalHeight = heights.title + GAP + heights.reference + (link && showLinkText ? GAP + heights.link : 0);
   useEffect(() => {
     if (totalHeight > maxHeight && scale > MIN_SCALE) {
       setScale((s) => Math.max(MIN_SCALE, s * 0.94));
@@ -447,7 +347,7 @@ function ReferenceCardText({ title, reference, link, top = 0, width = 2.36, maxH
         {reference}
       </Text>
 
-      {link && (
+      {link && showLinkText && (
         <Text
           position={[0, linkY, 0.004]}
           fontSize={BASE_LINK * Math.max(scale, 0.8)}
@@ -846,6 +746,26 @@ export function WixarikaWelcomeDashboard({
   const handleOpenManual = useCallback(() => {
     setCurrentView('manual');
   }, []);
+
+  // Aviso antes de salir de BiblioVR para abrir una fuente externa
+  const [pendingLink, setPendingLink] = useState(null);
+  useEffect(() => {
+    setPendingLink(null);
+  }, [currentView]);
+  const handleConfirmLink = useCallback(() => {
+    const target = pendingLink?.url;
+    setPendingLink(null);
+    if (target) openExternalLink(target);
+  }, [pendingLink]);
+  const handleCancelLink = useCallback(() => setPendingLink(null), []);
+  const linkBlockerRef = useRef();
+  useEffect(() => {
+    const mesh = linkBlockerRef.current;
+    if (!pendingLink || !mesh) return undefined;
+    mesh.userData = { id: 'link-confirm-blocker', isBlocker: true };
+    registerMesh?.(mesh);
+    return () => unregisterMesh?.(mesh);
+  }, [pendingLink, registerMesh, unregisterMesh]);
 
   // Estados y navegación para la vista de Referencias en 2 columnas verticales con paginación
   const [activeRefCategory, setActiveRefCategory] = useState('deidades');
@@ -1383,6 +1303,73 @@ export function WixarikaWelcomeDashboard({
       )}
 
       {/* ===================================================================== */}
+      {/* AVISO DE SALIDA: CONFIRMAR ANTES DE ABRIR UNA FUENTE EXTERNA          */}
+      {/* ===================================================================== */}
+      {pendingLink && (
+        <group position={[0, 0, 0.08]}>
+          {/* Velo que cubre el menú y bloquea la selección de lo que queda detrás */}
+          <mesh ref={linkBlockerRef}>
+            <planeGeometry args={[panelWidth, panelHeight]} />
+            <meshBasicMaterial color="#0B1A30" transparent opacity={0.55} depthWrite={false} />
+          </mesh>
+          <group position={[0, 0.05, 0.01]}>
+            <mesh position={[0, 0, -0.002]}>
+              <planeGeometry args={[4.66, 2.36]} />
+              <meshBasicMaterial color="#9a5b05" />
+            </mesh>
+            <mesh position={[0, 0, -0.001]}>
+              <planeGeometry args={[4.6, 2.3]} />
+              <meshBasicMaterial color="#faf6eb" />
+            </mesh>
+            <LucideVRIcon name="info" size={0.3} color={UNIFIED_ICON_COLOR} position={[0, 0.78, 0.002]} strokeWidth={2.4} />
+            <Text position={[0, 0.44, 0.003]} fontSize={0.2} color="#1c1917" anchorX="center" anchorY="middle">
+              Vas a salir de BiblioVR
+            </Text>
+            <Text
+              position={[0, 0.06, 0.003]}
+              fontSize={0.13}
+              color="#44403c"
+              anchorX="center"
+              anchorY="middle"
+              maxWidth={4.1}
+              textAlign="center"
+              lineHeight={1.3}
+            >
+              {`La fuente "${pendingLink.title}" se abrirá en ${linkDomain(pendingLink.url)}. Para volver al museo, regresa a esta pestaña.`}
+            </Text>
+            <WixarikaVRButton
+              id="btn-link-open"
+              label="Abrir fuente"
+              iconName="check"
+              variant="cantera"
+              width={1.7}
+              height={0.36}
+              position={[-1.0, -0.66, 0.004]}
+              onClick={handleConfirmLink}
+              registerMesh={registerMesh}
+              unregisterMesh={unregisterMesh}
+              hoveredId={hoveredId}
+              fuseProgress={fuseProgress}
+            />
+            <WixarikaVRButton
+              id="btn-link-cancel"
+              label="Cancelar"
+              iconName="x"
+              variant="cantera"
+              width={1.7}
+              height={0.36}
+              position={[1.0, -0.66, 0.004]}
+              onClick={handleCancelLink}
+              registerMesh={registerMesh}
+              unregisterMesh={unregisterMesh}
+              hoveredId={hoveredId}
+              fuseProgress={fuseProgress}
+            />
+          </group>
+        </group>
+      )}
+
+      {/* ===================================================================== */}
       {/* VISTA E: DETALLE DE REFERENCIAS (2 CARDS VERTICALES CON PAGINACIÓN)   */}
       {/* ===================================================================== */}
       {currentView === 'references_detail' && (
@@ -1494,9 +1481,9 @@ export function WixarikaWelcomeDashboard({
 
 
                   {/* Área de Imagen Superior (Misma imagen de los cuadros o portada de libros) */}
-                  <group position={[0, 0.58, 0.002]}>
+                  <group position={[0, 0.66, 0.002]}>
                     {getReferenceImage(item) ? (
-                      <ReferenceCardImage url={getReferenceImage(item)} width={2.40} height={1.00} />
+                      <ReferenceCardImage url={getReferenceImage(item)} width={2.40} height={0.86} />
                     ) : (
                       <group position={[0, 0, 0]}>
                         <mesh position={[0, 0, 0]}>
@@ -1526,7 +1513,7 @@ export function WixarikaWelcomeDashboard({
                   </group>
 
                   {/* Línea divisoria dorada bajo la imagen */}
-                  <mesh position={[0, 0.03, 0.003]}>
+                  <mesh position={[0, 0.18, 0.003]}>
                     <planeGeometry args={[2.42, 0.004]} />
                     <meshBasicMaterial color="#d4af37" side={THREE.DoubleSide} />
                   </mesh>
@@ -1536,10 +1523,28 @@ export function WixarikaWelcomeDashboard({
                     title={item.title}
                     reference={item.reference}
                     link={item.link}
-                    top={-0.02}
+                    top={0.13}
                     width={2.40}
-                    maxHeight={1.08}
+                    maxHeight={0.86}
                   />
+
+                  {/* Botón que lleva a la fuente (con aviso de salida de BiblioVR) */}
+                  {item.link && (
+                    <WixarikaVRButton
+                      id={`btn-ref-source-${item.id}`}
+                      label="Ver fuente"
+                      iconName="book-open"
+                      variant="cantera"
+                      width={1.50}
+                      height={0.30}
+                      position={[0, -0.94, 0.004]}
+                      onClick={() => setPendingLink({ url: item.link, title: item.title })}
+                      registerMesh={registerMesh}
+                      unregisterMesh={unregisterMesh}
+                      hoveredId={hoveredId}
+                      fuseProgress={fuseProgress}
+                    />
+                  )}
                 </group>
               );
             })}

@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { ARTWORK_SOURCES } from './referencesData.js';
 
 /**
  * Acervo Cultural de los 9 Cuadros Sagrados del Museo Wixárika
@@ -19,16 +20,17 @@ export const WIXARIKA_ARTWORKS = [
     category: 'Deidad Sagrada',
     alias: 'Nuestro Abuelo Fuego',
     title: 'TATEWARI',
-    nativeName: '«Tatewari» · Nuestro Abuelo Fuego',
-    subtitle: 'TESTIGO ANCESTRAL Y GUÍA DEL MARA\'AKAME',
+    nativeName: 'Nuestro Abuelo Fuego',
+    subtitle: 'EL FUEGO DEL TEMPLO TUKI',
     image: '/texturas/tatewari_nierika.png',
     matcher: (name) => name.includes('tatewari') && !name.includes('oculo'),
+    sourceIds: ARTWORK_SOURCES['deidad_tatewari'],
     keywords: [
-      '• Fuego Sagrado y Memoria Ancestral de la Creación',
-      '• Corazón del Kalihuey y Testigo de todos los Rezos',
-      '• Primer Maestro y Guía Espiritual del Mara\'akame'
+      'Fuego del fogón del templo tuki',
+      'Su morada es Teekata, en Santa Catarina',
+      'Teekata es el centro del territorio wixárika'
     ],
-    description: 'Tatewari es el fuego sagrado y ancestro supremo del cosmos wixárika. Permanece vivo en el fogón del Kalihuey para consagrar la palabra, bendecir a los peregrinos y guiar con su luz la visión del Mara\'akame.'
+    description: 'Tatewari, Nuestro Abuelo Fuego, es el fuego que arde en el fogón del templo tuki. Su morada es Teekata, en Santa Catarina, el centro del territorio wixárika al que se considera el corazón de la tierra.'
   },
   {
     id: 'deidad_tayau',
@@ -39,16 +41,17 @@ export const WIXARIKA_ARTWORKS = [
     category: 'Deidad Sagrada',
     alias: 'Nuestro Padre Sol',
     title: 'TAYAU',
-    nativeName: '«Tayau» · Nuestro Padre Sol',
-    subtitle: 'FUERZA CREADORA CELESTIAL Y LUZ DEL ORIENTE',
+    nativeName: 'Nuestro Padre Sol',
+    subtitle: 'EL SOL',
     image: '/texturas/tayau_sol_nierika.png',
     matcher: (name) => name.includes('tayau'),
+    sourceIds: ARTWORK_SOURCES['deidad_tayau'],
     keywords: [
-      '• Padre Creador y Luz Radiante del Cosmos',
-      '• Nacimiento Victorioso en el Cerro de Wirikuta',
-      '• Energía Vital que Fecunda las Milpas Serranas'
+      'Nuestro Padre, el Sol',
+      'Padre de Tamatsi, Nuestro Hermano Mayor',
+      'Creado por los primeros chamanes'
     ],
-    description: 'Tayau personifica el principio solar masculino creador. Tras ascender en el cerro sagrado de Wirikuta y vencer la oscuridad cósmica, derrama su energía vital para fecundar el maíz y guiar los ciclos de la vida.'
+    description: 'Tayau es Nuestro Padre Sol. Un relato antiguo cuenta que los primeros chamanes lo crearon al arrojar a un horno al hijo de la Madre Maíz. Tamatsi, Nuestro Hermano Mayor, se considera hijo del Sol.'
   },
   {
     id: 'deidad_kauyumari',
@@ -57,18 +60,19 @@ export const WIXARIKA_ARTWORKS = [
     canvasNodeName: 'lienzo_kauyumari_nierika',
     stationPosition: [1.173, 2.95, -7.205],
     category: 'Deidad Sagrada',
-    alias: 'Hermano Mayor Venado Azul',
+    alias: 'Nuestro Hermano Mayor',
     title: 'KAUYUMARI',
-    nativeName: '«Tamats Kauyumari» · Hermano Mayor Venado Azul',
-    subtitle: 'MENSAJERO DIVINO Y ESPÍRITU DEL HIKURI',
+    nativeName: 'Nuestro Hermano Mayor',
+    subtitle: 'TAMATSI KAUYUMARI',
     image: '/texturas/kauyumari_venado_nierika.jpg',
     matcher: (name) => name.includes('kauyumari'),
+    sourceIds: ARTWORK_SOURCES['deidad_kauyumari'],
     keywords: [
-      '• Héroe Cultural y Mensajero de los Dioses',
-      '• De sus Huellas Sagradas Brota la Medicina del Hikuri',
-      '• Protector del Peregrino en el Desierto Sagrado'
+      'Puede aparecer como venado',
+      'Venado, maíz y peyote',
+      'Protagonista de relatos tradicionales'
     ],
-    description: 'Kauyumari es el mensajero divino y guía espiritual entre los dioses y la humanidad. Transformado en venado azul, de sus huellas brotó el peyote sagrado, inspirando la sabiduría y los cantos del Mara\'akame.'
+    description: 'Tamatsi Kauyumari, Nuestro Hermano Mayor, puede aparecer como venado, águila o mara\'akame. El venado, el maíz y el peyote forman una tríada sagrada: son el sustento que alimenta el cuerpo y el espíritu.'
   },
   {
     id: 'deidad_takutsi',
@@ -79,16 +83,17 @@ export const WIXARIKA_ARTWORKS = [
     category: 'Deidad Sagrada',
     alias: 'Nuestra Abuela Crecimiento',
     title: 'TAKUTSI NAKAWE',
-    nativeName: '«Takutsi Nakawe» · Nuestra Abuela Crecimiento',
-    subtitle: 'MADRE PRIMORDIAL DE LA TIERRA Y LA FERTILIDAD',
+    nativeName: 'Nuestra Abuela Crecimiento',
+    subtitle: 'MADRE DE LOS DIOSES',
     image: '/texturas/takutsi_nakawe_nierika.jpg',
     matcher: (name) => name.includes('takutsi'),
+    sourceIds: ARTWORK_SOURCES['deidad_takutsi'],
     keywords: [
-      '• Gran Madre Cósmica de las Raíces y la Vegetación',
-      '• Dueña de la Lluvia Fecunda y las Aguas Terrestres',
-      '• Sabiduría Ancestral y Renovación del Mundo'
+      'De ella nace toda la vegetación',
+      'Madre de los dioses y del Abuelo Fuego',
+      'Se le pide larga vida'
     ],
-    description: 'Takutsi Nakawe es la madre primordial de la tierra, la vegetación y la fertilidad. Con su báculo ceremonial modeló los cañones y valles sagrados, protegiendo las aguas y las simientes de la comunidad.'
+    description: 'Takutsi Nakawe, Nuestra Abuela Crecimiento, es la madre de los dioses, en especial del Abuelo Fuego. Toda la vegetación nace de ella, la tierra le pertenece y la gente le pide larga vida porque es muy anciana.'
   },
   {
     id: 'deidad_niwetsika',
@@ -97,18 +102,19 @@ export const WIXARIKA_ARTWORKS = [
     canvasNodeName: 'lienzo_niwetsika_nierika',
     stationPosition: [-3.399, 2.95, -6.460],
     category: 'Deidad Sagrada',
-    alias: 'Nuestra Madre del Maíz',
+    alias: 'Nuestra Madre Maíz',
     title: 'TATEI NIWETSIKA',
-    nativeName: '«Tatei Niwetsika» · Nuestra Madre del Maíz',
-    subtitle: 'SUSTENTO SAGRADO Y MADRE DE LAS MAZORCAS',
+    nativeName: 'Nuestra Madre Maíz',
+    subtitle: 'DEIDAD DEL MAÍZ',
     image: '/texturas/tatei_niwetsika_nierika.jpg',
     matcher: (name) => name.includes('niwetsika'),
+    sourceIds: ARTWORK_SOURCES['deidad_niwetsika'],
     keywords: [
-      '• Guardiana de las Cinco Variedades de Maíz Sagrado',
-      '• Bendición Nutricia de los Coamiles y Trojes',
-      '• Alimento Espiritual y Físico del Pueblo Wixárika'
+      'Una de las madres o tateteima',
+      'Su efigie se forma con maíz',
+      'Celebrada antes de la siembra'
     ],
-    description: 'Tatei Niwetsika es el alma nutricia del maíz criollo en sus cinco colores sagrados. Cada ciclo agrícola recibe ofrendas en los coamiles para asegurar cosechas prósperas que alimentan la vida serrana.'
+    description: 'Tatei Niwetsika, Nuestra Madre Maíz, es una de las deidades femeninas o tateteima. En la fiesta Namawita Neixa los jicareros forman con maíz una gran efigie suya, y después de la ceremonia comienza la siembra.'
   },
   {
     id: 'deidad_haramara',
@@ -117,18 +123,19 @@ export const WIXARIKA_ARTWORKS = [
     canvasNodeName: 'lienzo_haramara_nierika',
     stationPosition: [-5.273, 2.95, -5.048],
     category: 'Deidad Sagrada',
-    alias: 'Nuestra Madre el Océano',
+    alias: 'Nuestra Madre el Mar',
     title: 'TATEI HARAMARA',
-    nativeName: '«Tatei Haramara» · Nuestra Madre el Océano',
-    subtitle: 'ORIGEN DE TODAS LAS LLUVIAS Y PUERTA DEL PONIENTE',
+    nativeName: 'Nuestra Madre el Mar',
+    subtitle: 'SITIO SAGRADO DEL OESTE',
     image: '/texturas/tatei_haramara_mar_nierika.jpg',
     matcher: (name) => name.includes('haramara'),
+    sourceIds: ARTWORK_SOURCES['deidad_haramara'],
     keywords: [
-      '• Soberana del Mar Pacífico y Cuna de las Nubes',
-      '• Santuario Sagrado de la Roca Blanca en San Blas',
-      '• Umbral Sagrado del Descanso de los Espíritus'
+      'El mar, en las costas de Nayarit',
+      'Sitio sagrado del oeste',
+      'Por ahí llegaron los dioses'
     ],
-    description: 'Tatei Haramara es la madre primordial del océano y las aguas del poniente. Desde su santuario marino en San Blas engendra las nubes fértiles de lluvia y recibe en paz las almas de los ancestros.'
+    description: 'Tatei Haramara, Nuestra Madre el Mar, está al oeste, en las costas de Nayarit. Los cantadores cuentan que los dioses llegaron al territorio wixárika por Haramara, donde viven la diosa del mar y la del maíz.'
   },
 
   // =========================================================================
@@ -141,18 +148,19 @@ export const WIXARIKA_ARTWORKS = [
     canvasNodeName: 'lienzo_fiesta_namawita_neixa',
     stationPosition: [-6.923, 2.95, -2.316],
     category: 'Fiesta Ceremonial',
-    alias: 'Consagración de la Niñez',
-    title: 'FIESTA DEL TAMBOR',
-    nativeName: '«Namawita Neixa» / «Yuimakwaxa»',
-    subtitle: 'NAMAWITA NEIXA · FIESTA DEL TEPU SAGRADO',
+    alias: 'Fiesta de las lluvias y la siembra',
+    title: 'NAMAWITA NEIXA',
+    nativeName: 'Fiesta de las lluvias y la siembra',
+    subtitle: 'SE RECIBEN LAS LLUVIAS',
     image: '/texturas/cuadro_fiesta_tambor.jpg',
     matcher: (name) => name.includes('namawita') || name.includes('fiesta_1'),
+    sourceIds: ARTWORK_SOURCES['fiesta_namawita'],
     keywords: [
-      '• Rito de Iniciación para Niños hasta los Cinco Años',
-      '• Vuelo Espiritual a Wirikuta guiados por el Mara\'akame',
-      '• Sonidos Místicos del Tepu y Bendición de Calabazas'
+      'Finales de mayo o junio',
+      'Se recibe el agua y se prepara la tierra',
+      'El tambor suena de noche en el tuki'
     ],
-    description: 'Namawita Neixa consagra la salud y pureza de los niños serranos. Al compás del tambor sagrado Tepu, los pequeños viajan espiritualmente en vuelo místico hacia Wirikuta para sellar su alianza divina.'
+    description: 'Se celebra a finales de mayo o en junio, cuando llegan las lluvias. En ella se recibe el agua y se prepara la tierra para sembrar. El tambor tepo solo suena de noche, dentro del templo tuki.'
   },
   {
     id: 'fiesta_tatei',
@@ -161,18 +169,19 @@ export const WIXARIKA_ARTWORKS = [
     canvasNodeName: 'lienzo_fiesta_tatei_neixa',
     stationPosition: [-7.300, 2.95, 0.000],
     category: 'Fiesta Ceremonial',
-    alias: 'Danza de los Primeros Frutos',
+    alias: 'Fiesta del tambor',
     title: 'TATEI NEIXA',
-    nativeName: '«Tatei Neixa» · Danza de los Primeros Frutos',
-    subtitle: 'GRATITUD POR LA PRIMERA COSECHA DEL COAMIL',
+    nativeName: 'Fiesta del tambor',
+    subtitle: 'DANZA DE NUESTRA MADRE',
     image: '/texturas/cuadro_fiesta_tatei_neixa.jpg',
     matcher: (name) => name.includes('tatei_neixa') || name.includes('fiesta_2'),
+    sourceIds: ARTWORK_SOURCES['fiesta_tatei'],
     keywords: [
-      '• Danza Circular Comunitaria en el Kalihuey',
-      '• Ofrenda y Gratitud por los Elotes Tiernos',
-      '• Consagración Comunitaria con Tejuino Ceremonial'
+      'Finales de octubre',
+      'Se despiden las lluvias',
+      'Los niños y los frutos de la milpa'
     ],
-    description: 'Tatei Neixa es la solemne acción de gracias donde se bendicen los primeros elotes y frutos del coamil. Alrededor del fuego sagrado, la comunidad danza y comparte el tejuino sagrado en hermandad.'
+    description: 'A finales de octubre se despiden las lluvias para que los frutos de la milpa terminen de madurar. Los niños y los primeros frutos son el centro de la fiesta y el tambor suena de día y de noche.'
   },
   {
     id: 'fiesta_hikuri',
@@ -181,18 +190,19 @@ export const WIXARIKA_ARTWORKS = [
     canvasNodeName: 'lienzo_fiesta_hikuri_neixa',
     stationPosition: [-6.923, 2.95, 2.316],
     category: 'Fiesta Ceremonial',
-    alias: 'Danza Sagrada del Peyote',
+    alias: 'Fiesta del peyote',
     title: 'HIKURI NEIXA',
-    nativeName: '«Hikuri Neixa» · Danza Sagrada del Peyote',
-    subtitle: 'RETORNO DE WIRIKUTA Y RENOVACIÓN CÓSMICA',
+    nativeName: 'Fiesta del peyote',
+    subtitle: 'REGRESO DE WIRIKUTA',
     image: '/texturas/cuadro_fiesta_hikuri_neixa.jpg',
     matcher: (name) => name.includes('hikuri_neixa') || name.includes('fiesta_3'),
+    sourceIds: ARTWORK_SOURCES['fiesta_hikuri'],
     keywords: [
-      '• Fiesta Cumbre del Retorno de la Peregrinación',
-      '• Comunión Colectiva con el Hikuri Sagrado',
-      '• Cantos Epopeyicos de Creación del Universo'
+      'Finales de mayo, en secas',
+      'Peregrinos que vuelven de Wirikuta',
+      'Preparación de la tierra para sembrar'
     ],
-    description: 'Hikuri Neixa conmemora el retorno triunfal de los peregrinos con la medicina sagrada desde Wirikuta. Durante noches de danza incesante y cantos ancestrales, renuevan la armonía del mundo y llaman las lluvias.'
+    description: 'Se celebra a finales de mayo, en la época de secas. Participan los peregrinos que vuelven de Wirikuta con el peyote, y se quema y prepara el terreno para la próxima siembra.'
   }
 ];
 
@@ -209,20 +219,19 @@ export const WIXARIKA_GASTRONOMY_DISHES = [
     tableDishNodeName: 'disco_tortillas_comal_textura',
     stationPosition: [7.416, 3.77, -2.071],
     category: 'Gastronomía Tradicional',
-    alias: 'Sustento Sagrado de Maíz',
-    title: 'TORTILLAS DE MAÍZ CRIOLLO',
-    nativeName: '«Mewi» · Tortillas Ceremoniales de Comal',
-    subtitle: 'NIXTAMALIZACIÓN ANCESTRAL EN COMAL DE BARRO',
+    alias: 'Base de la alimentación',
+    title: 'TORTILLAS DE MAÍZ',
+    nativeName: 'Base de la alimentación',
+    subtitle: 'MAÍZ, FRIJOL Y CALABAZA',
     image: '/gastronomia/gastro_tortillas.png',
     matcher: (name) => name.includes('tortilla'),
+    sourceIds: ARTWORK_SOURCES['gastro_tortillas'],
     keywords: [
-      '• Maíz Criollo Azul y Morado Nixtamalizado en Comal',
-      '• Base Nutricia y Espiritual de la Comunidad Serrana',
-      '• Elaboración Femenina con Metate y Fuego Sagrado'
+      'Maíz, frijol y calabaza',
+      'Cultivados en el coamil',
+      'El maíz articula las ceremonias'
     ],
-    sourceUrl: 'https://elsouvenir.com/la-cultura-huichol-de-la-sierra-wirrarika-de-nayarit/',
-    reference: 'El Souvenir: "La cultura Huichol de Nayarit, la Sierra Wixarika"',
-    description: 'Base alimenticia y ritual wixárika. Elaboradas a mano en comal de barro con maíz criollo nixtamalizado, son bendecidas por Tatei Niwetsika.'
+    description: 'La base de la dieta tradicional wixárika es el maíz, el frijol y la calabaza, que se cultivan en el coamil. El maíz también articula las ceremonias y es el centro de la identidad wixárika.'
   },
   {
     id: 'gastro_tamales',
@@ -233,20 +242,19 @@ export const WIXARIKA_GASTRONOMY_DISHES = [
     tableDishNodeName: 'disco_tamales_totomoxtle_textura',
     stationPosition: [7.700, 3.77, 0.000],
     category: 'Gastronomía Tradicional',
-    alias: 'Envueltos de Mazorca Sagrada',
-    title: 'TAMALES DE TOTOMOXLE',
-    nativeName: '«Tamales Tradicionales» de Maíz Serrano',
-    subtitle: 'COCCIÓN AL VAPOR EN HOJA DE MAZORCA SECA',
+    alias: 'Comida ceremonial',
+    title: 'TAMALES',
+    nativeName: 'Comida ceremonial',
+    subtitle: 'ALIMENTO DE LAS FIESTAS',
     image: '/gastronomia/gastro_tamales.jpg',
     matcher: (name) => name.includes('tamal'),
+    sourceIds: ARTWORK_SOURCES['gastro_tamales'],
     keywords: [
-      '• Envoltura Sagrada en Hoja de Totomoxtle',
-      '• Masa de Maíz Criollo y Manteca Tradicional',
-      '• Ofrenda Imprescindible para Deidades y Ancestros'
+      'Tamalitos ceremoniales',
+      'Junto con atoles y pozole',
+      'Parte de la comida ritual'
     ],
-    sourceUrl: 'https://www.fundacioncausaazul.org/es-es/blog/detras-de-una-artesania/honrando-la-memoria-cosmovision-wixarika',
-    reference: 'Fundación Causa Azul: "Honrando la Memoria: Cosmovisión Wixárika"',
-    description: 'Alimento ceremonial envuelto en hojas secas de totomoxtle. Simboliza la protección de la vida y se ofrenda a las deidades en el Kalihuey.'
+    description: 'Los tamalitos están entre los alimentos de uso ritual y ceremonial de los wixaritari, junto con los atoles, el pozole, las gorditas, las tortillas y las bolitas de masa.'
   },
   {
     id: 'gastro_atole',
@@ -257,20 +265,19 @@ export const WIXARIKA_GASTRONOMY_DISHES = [
     tableDishNodeName: 'disco_atole_espumoso_textura',
     stationPosition: [7.416, 3.77, 2.071],
     category: 'Gastronomía Tradicional',
-    alias: 'Bebida Ceremonial de Nawá',
+    alias: 'Bebidas ceremoniales',
     title: 'ATOLE DE MAÍZ Y TEJUINO',
-    nativeName: '«Nawá» · Bebida Ceremonial Sagrada',
-    subtitle: 'ENERGÍA ESPIRITUAL EN JÍCARAS ARTESANALES',
+    nativeName: 'Bebidas ceremoniales',
+    subtitle: 'TSINARI Y NAWA',
     image: '/gastronomia/gastro_atole.jpg',
     matcher: (name) => name.includes('atole') || name.includes('tejuino') || name.includes('nawa'),
+    sourceIds: ARTWORK_SOURCES['gastro_atole'],
     keywords: [
-      '• Maíz de Temporal Cocido y Molido en Jícaras de Barro',
-      '• Vigor Espiritual que Acompaña los Cantos del Mara\'akame',
-      '• Símbolo de Hermandad y Ceremonialidad Comunitaria'
+      'Atoles o tsinari',
+      'Tejuino o nawa, cerveza de maíz',
+      'Bebida sagrada'
     ],
-    sourceUrl: 'https://www.youtube.com/watch?v=meHGpPLrDaU',
-    reference: '"Atole seco de maiz" Gastronomía indígena wixarika',
-    description: 'Bebida sagrada tradicional preparada en jícaras de barro. Brinda vigor espiritual durante las ceremonias y velaciones del Mara\'akame.'
+    description: 'Los atoles (tsinari) y el tejuino (nawa), una cerveza ceremonial de maíz, forman parte de los alimentos de las ceremonias. Para los wixaritari el tejuino es una bebida sagrada, y la preparan tanto mujeres como hombres.'
   },
   {
     id: 'gastro_maiz_tostado',
@@ -281,20 +288,19 @@ export const WIXARIKA_GASTRONOMY_DISHES = [
     tableDishNodeName: 'disco_maiz_tostado_textura',
     stationPosition: [7.700, 1.99, 0.000],
     category: 'Gastronomía Tradicional',
-    alias: 'Provisión del Peregrino',
+    alias: 'Alimentos tradicionales de maíz',
     title: 'MAÍZ TOSTADO Y PINOLE',
-    nativeName: '«Haute» · Maíces de Colores al Comal',
-    subtitle: 'PROVISIÓN SAGRADA PARA LA TRAVESÍA A WIRIKUTA',
+    nativeName: 'Alimentos tradicionales de maíz',
+    subtitle: 'PALOMITAS, PINOLE Y GUACHALA',
     image: '/gastronomia/gastro_maiz_tostado.jpg',
     matcher: (name) => name.includes('tostado') || name.includes('pinole') || name.includes('haute'),
+    sourceIds: ARTWORK_SOURCES['gastro_maiz_tostado'],
     keywords: [
-      '• Mazorcas Criollas de Diversos Colores Tostadas al Fuego',
-      '• Provisión Ligera y Nutricia para la Larga Marcha',
-      '• Testigo de la Ruta Ritual Hacia los Santuarios Sagrados'
+      'Maíz tostado o palomitas',
+      'Pinole',
+      'Guachala, tortas de elote seco'
     ],
-    sourceUrl: 'https://www.fundacioncausaazul.org/es-es/blog/detras-de-una-artesania/honrando-la-memoria-cosmovision-wixarika',
-    reference: 'Fundación Causa Azul (Cosmovisión Wixárika) & El Souvenir',
-    description: 'Granos de maíz criollo multicolor tostados al fuego. Bastimento sagrado y provisión esencial de los peregrinos rumbo a Wirikuta.'
+    description: 'Entre los alimentos tradicionales y ceremoniales wixaritari están el maíz tostado (palomitas), el pinole, los totopos y la guachala, unas tortas hechas de elote seco.'
   }
 ];
 

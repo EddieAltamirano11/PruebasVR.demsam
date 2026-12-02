@@ -24,5 +24,8 @@
 - El GLB se genera con `node scripts/generate_museo_glb_v16.js` (no editar a mano) y, al regenerarlo, subir
   la versión de caché `?v=` en `src/services/museumModelLoader.js`.
 - No guardar teléfonos ni otros datos personales sensibles en el código.
+- Fuentes y referencias: `src/components/wixarika/referencesData.js` (APA 7). Solo fuentes que se puedan
+  verificar abriendo el enlace (sin wikis, sin muro de pago, sin libros solo impresos), de preferencia en
+  español, sin ";" ni guiones largos. Toda afirmación de una ficha debe estar respaldada por sus `ARTWORK_SOURCES`.
 
 Contexto detallado del proyecto: `CONTEXTO_PROYECTO_MUSEO_VR.md`.

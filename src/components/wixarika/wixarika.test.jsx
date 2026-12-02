@@ -586,43 +586,27 @@ describe('Wixárika VR Design System - Contrast & Angular Ergonomics', () => {
       expect(menuBounds.height).toBeGreaterThan(0.20);
     });
 
-    it('contains complete 2-card reference catalogs for deidades, fiestas, gastronomía, and videos', () => {
-      expect(WIXARIKA_REFERENCES.deidades.length).toBe(6);
-      expect(WIXARIKA_REFERENCES.fiestas.length).toBe(3);
-      expect(WIXARIKA_REFERENCES.gastronomia.length).toBe(4);
+    it('las referencias de cada categoría vienen de fuentes verificadas (APA 7, enlace y portada)', () => {
+      expect(WIXARIKA_REFERENCES.deidades.length).toBeGreaterThanOrEqual(2);
+      expect(WIXARIKA_REFERENCES.fiestas.length).toBeGreaterThanOrEqual(1);
+      expect(WIXARIKA_REFERENCES.gastronomia.length).toBeGreaterThanOrEqual(1);
+      expect(WIXARIKA_REFERENCES.videos).toHaveLength(3);
       expect(WIXARIKA_REFERENCES.libros).toBeUndefined();
-      expect(Array.isArray(WIXARIKA_REFERENCES.videos)).toBe(true);
-
-      // Todas las deidades deben tener las mismas imágenes de los cuadros y referencias
-      WIXARIKA_REFERENCES.deidades.forEach((ref) => {
-        expect(ref.title).toBeTruthy();
-        expect(ref.image).toBeTruthy();
-        expect(ref.reference).toBeTruthy();
-        expect(ref.link).toBeTruthy();
+      Object.values(WIXARIKA_REFERENCES).flat().forEach((ref) => {
+        expect(ref.title).toMatch(/\((19|20)\d{2}\)$/); // cita autor (año)
+        expect(ref.reference).toMatch(/\((19|20)\d{2}/); // referencia APA con año
+        expect(ref.link).toMatch(/^https:\/\//);
+        expect(ref.reference).not.toMatch(/[;\u2013\u2014]/); // sin ; – —
       });
-
-      // Fiestas tienen imágenes de los cuadros
-      WIXARIKA_REFERENCES.fiestas.forEach((ref) => {
-        expect(ref.title).toBeTruthy();
-        expect(ref.image).toBeTruthy();
-        expect(ref.reference).toBeTruthy();
-        expect(ref.link).toBeTruthy();
-      });
-
-      // Gastronomía cuenta con fotografías de platillos auténticos y links
-      WIXARIKA_REFERENCES.gastronomia.forEach((ref) => {
-        expect(ref.title).toBeTruthy();
-        expect(ref.image).toBeTruthy();
-        expect(ref.reference).toBeTruthy();
-        expect(ref.link).toContain('http');
-      });
-
-      // Videos: cada referencia es un enlace de YouTube válido (la miniatura sale de YouTube)
+      // Videos: la miniatura sale de YouTube
       WIXARIKA_REFERENCES.videos.forEach((ref) => {
-        expect(ref.title).toBeTruthy();
         expect(getYouTubeId(ref.link)).toMatch(/^[A-Za-z0-9_-]{11}$/);
         expect(getReferenceImage(ref)).toContain('i.ytimg.com');
       });
+      // Documentos: la imagen es la portada de la fuente
+      ['deidades', 'fiestas', 'gastronomia'].forEach((cat) =>
+        WIXARIKA_REFERENCES[cat].forEach((ref) => expect(ref.image).toMatch(/^\/referencias\/.+\.jpg$/))
+      );
     });
 
     it('constrains artwork descriptions to concise text (max 4 lines, <= 260 chars)', () => {

@@ -4,6 +4,7 @@ import { Text } from './VRText.jsx';
 import { SoundFX } from '../../services/audioService.js';
 import { LucideVRIcon } from './LucideVRIcon.jsx';
 import { BadgeCloseButton } from './BadgeCloseButton.jsx';
+import { artworkSourceLabel } from './referencesData.js';
 
 // Color ceremonial unificado para elementos del museo
 const UNIFIED_ICON_COLOR = '#b45309';
@@ -12,7 +13,7 @@ const UNIFIED_ICON_COLOR = '#b45309';
 // su tamaño aparente, y la letra se agrandó encima de eso (se ve más grande que al inicio).
 export const ARTWORK_MODAL_SCALE = 1.15 * 1.15;
 export const ARTWORK_MODAL_FONTS = { titleMin: 0.22, titleMax: 0.32, subtitle: 0.17, description: 0.215 };
-const MIN_PANEL_HEIGHT = 2.975;
+const MIN_PANEL_HEIGHT = 3.3; // foto (2.46 m) + etiqueta de fuentes debajo
 const TOP_PAD = 0.42; // espacio sobre el título (deja lugar a la X)
 const BOTTOM_PAD = 0.3;
 const BOX_PAD = 0.13; // margen interno del recuadro de la descripción
@@ -166,6 +167,10 @@ export function WixarikaArtworkModal({
   const dividerY = subtitleTop - sH - 0.07;
   const boxTop = dividerY - 0.11;
   const boxCenterY = boxTop - boxHeight / 2;
+  // La foto sube un poco para dejar lugar a la etiqueta de fuentes debajo
+  const PHOTO_Y = 0.16;
+  const sourceLabel = artworkSourceLabel(artwork.id);
+
   const measure = (setter) => (troika) => {
     const b = troika?.textRenderInfo?.blockBounds;
     if (b) setter(b[3] - b[1]);
@@ -201,7 +206,7 @@ export function WixarikaArtworkModal({
       {/* ===================================================================== */}
       {/* COLUMNA IZQUIERDA: FOTOGRAFÍA DE LA OBRA MAXIMIZADA                   */}
       {/* ===================================================================== */}
-      <group position={[leftColX, 0, 0.005]}>
+      <group position={[leftColX, PHOTO_Y, 0.005]}>
         {/* Marco de nogal para la foto */}
         <mesh position={[0, 0, 0.001]}>
           <planeGeometry args={[2.46, 2.46]} />
@@ -222,6 +227,22 @@ export function WixarikaArtworkModal({
             height={2.38}
           />
         </group>
+
+        {/* Fuentes de la información (cita APA autor y año) justo debajo de la foto */}
+        {sourceLabel && (
+          <Text
+            position={[0, -1.23 - 0.08, 0.003]}
+            fontSize={0.13}
+            color="#78350f"
+            anchorX="center"
+            anchorY="top"
+            maxWidth={2.5}
+            textAlign="center"
+            lineHeight={1.25}
+          >
+            {sourceLabel}
+          </Text>
+        )}
       </group>
 
       {/* ===================================================================== */}

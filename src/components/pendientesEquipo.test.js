@@ -101,3 +101,30 @@ describe('Tutorial del visor con íconos', () => {
     VR_TUTORIAL_ICONS.forEach((name) => expect(LUCIDE_SVG_PATHS[name]).toBeDefined());
   });
 });
+
+describe('Referencias APA 7 verificadas', () => {
+  it('cada ficha tiene fuentes existentes y su etiqueta "Fuente: Autor (año)"', async () => {
+    const { SOURCES, ARTWORK_SOURCES, artworkSourceLabel } = await import('./wixarika/referencesData.js');
+    const { WIXARIKA_ARTWORKS, WIXARIKA_GASTRONOMY_DISHES } = await import('./wixarika/wixarikaArtworksData.js');
+    [...WIXARIKA_ARTWORKS, ...WIXARIKA_GASTRONOMY_DISHES].forEach((a) => {
+      const ids = ARTWORK_SOURCES[a.id];
+      expect(ids && ids.length).toBeGreaterThan(0);
+      ids.forEach((id) => expect(SOURCES[id]).toBeDefined());
+      const label = artworkSourceLabel(a.id);
+      expect(label).toMatch(/^Fuentes?: .+\((19|20)\d{2}\)$/);
+      expect(label).not.toMatch(/;/);
+    });
+  });
+
+  it('las fuentes usan enlaces https, APA sin ";" ni guiones largos y solo caracteres Latin-1', async () => {
+    const { SOURCES } = await import('./wixarika/referencesData.js');
+    Object.values(SOURCES).forEach((src) => {
+      expect(src.url).toMatch(/^https:\/\//);
+      expect(src.cita).toMatch(/\((19|20)\d{2}\)$/);
+      [src.apa, src.cita].forEach((t) => {
+        expect(t).not.toMatch(/[;–—]/);
+        expect([...t].every((ch) => ch.charCodeAt(0) <= 0xff)).toBe(true);
+      });
+    });
+  });
+});
