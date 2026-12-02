@@ -291,7 +291,8 @@ export function MuseumScene({
   isBooksOpen: _externalIsBooksOpen,
   onToggleBooksOpen: _onToggleBooksOpen,
   showVRTutorial = false,
-  onCloseVRTutorial
+  onCloseVRTutorial,
+  experienceStart = 0
 }) {
   const orbitRef = useRef();
   const cameraRigRef = useRef();
@@ -372,6 +373,20 @@ export function MuseumScene({
     setShowButtons(false);
     setDashboardView('home');
   }, [setShowButtons]);
+
+  // Al entrar a una experiencia (también al volver desde "Menú principal") la vista 2D arranca en el
+  // centro mirando a Bienvenida, aunque antes se hubiera dejado mirando a otra sala.
+  useEffect(() => {
+    if (!experienceStart || vrMode) return;
+    setNavTargetStation(null);
+    setActiveArtwork(null);
+    const controls = orbitRef.current;
+    if (controls) {
+      controls.object.position.set(...VIEWER_CENTER);
+      controls.target.set(...INITIAL_LOOK_TARGET);
+      controls.update();
+    }
+  }, [experienceStart]);
 
   // Registro de objetos interactivos para el raycaster de Gaze Fuse
   const interactiveRegistry = useRef(new Set());

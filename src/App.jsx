@@ -135,6 +135,8 @@ function AppContent() {
   const [isCheckoutOpen, setIsCheckoutOpen] = useState(false);
   // Tutorial inicial: se muestra cada vez que se entra a una experiencia (2D en pantalla, VR en 3D)
   const [tutorialOpen, setTutorialOpen] = useState(false);
+  // Cambia cada vez que se entra a una experiencia: la vista 2D vuelve a mirar a Bienvenida
+  const [experienceStart, setExperienceStart] = useState(0);
 
   const onRecenterRef = useRef(null);
   const onWebXRTriggerRef = useRef(null);
@@ -238,6 +240,7 @@ function AppContent() {
       setExperience(mode);
       setLandingNotice('');
       setTutorialOpen(true);
+      setExperienceStart((n) => n + 1);
       if (mode === 'vr') {
         enterVR().then((result) => {
           if (!result?.ok) {
@@ -310,6 +313,7 @@ function AppContent() {
         isBooksOpen={isBooksOpen}
         onToggleBooksOpen={setIsBooksOpen}
         showVRTutorial={experience === 'vr' && tutorialOpen}
+        experienceStart={experienceStart}
         onCloseVRTutorial={() => setTutorialOpen(false)}
       />
 
