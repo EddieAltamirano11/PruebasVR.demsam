@@ -1,7 +1,7 @@
 import React, { useRef, useEffect } from 'react';
 import * as THREE from 'three';
 import { Text } from './VRText.jsx';
-import { ButtonShadow, ButtonBevel, HOVER_BLUE } from './ButtonShadow.jsx';
+import { ButtonShadow, HOVER_BLUE } from './ButtonShadow.jsx';
 import { SoundFX } from '../../services/audioService.js';
 import { WIXARIKA_VARIANTS, calculateAngularSize } from './wixarikaTheme.js';
 import { LucideVRIcon } from './LucideVRIcon.jsx';
@@ -112,7 +112,7 @@ export function WixarikaVRButton({
   return (
     <group position={position} rotation={rotation}>
       {/* Sombra para que se perciba como botón */}
-      {!disabled && <ButtonShadow width={width + 0.035} height={height + 0.035} offset={0.03} />}
+      {!disabled && <ButtonShadow width={width} height={height} offset={0.025} spread={0.06} />}
 
       {/* 1. Marco exterior con relieve 3D y brillo de chaquira (azul al apuntarlo) */}
       <mesh position={[0, 0, -0.003]}>
@@ -147,8 +147,6 @@ export function WixarikaVRButton({
         />
       </mesh>
 
-      {/* Bisel en relieve (luz arriba/izquierda, sombra abajo/derecha) */}
-      {!disabled && <ButtonBevel width={width} height={height} thickness={Math.min(0.03, height * 0.11)} />}
 
       {/* 5. Barra de progreso Gaze Fuse Wixárika en el borde inferior */}
       {isHovered && fuseProgress > 0 && (

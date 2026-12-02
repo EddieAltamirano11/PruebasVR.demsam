@@ -2,7 +2,7 @@ import React, { useRef, useEffect } from 'react';
 import * as THREE from 'three';
 import { SoundFX } from '../../services/audioService.js';
 import { LucideVRIcon } from './LucideVRIcon.jsx';
-import { ButtonShadow, ButtonBevel, HOVER_BLUE, BUTTON_COLORS } from './ButtonShadow.jsx';
+import { ButtonShadow, HOVER_BLUE, BUTTON_COLORS } from './ButtonShadow.jsx';
 
 const UNIFIED_ICON_COLOR = '#b45309';
 
@@ -49,7 +49,7 @@ export function BadgeCloseButton({
   return (
     <group position={position}>
       {/* Sombra para que se perciba como botón */}
-      <ButtonShadow width={size + 0.024} height={size + 0.024} offset={0.03} />
+      <ButtonShadow width={size} height={size} offset={0.025} spread={0.06} />
 
       {/* Marco exterior dorado (azul y más grueso al apuntarlo) */}
       <mesh position={[0, 0, -0.001]}>
@@ -75,8 +75,6 @@ export function BadgeCloseButton({
         />
       </mesh>
 
-      {/* Bisel en relieve (luz arriba/izquierda, sombra abajo/derecha) */}
-      <ButtonBevel width={size} height={size} thickness={size * 0.08} />
 
 
       {/* Anillo de progreso Gaze Fuse */}

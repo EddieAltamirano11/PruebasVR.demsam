@@ -1,6 +1,6 @@
 import React, { useRef, useState, useEffect, useCallback } from 'react';
 import { Text } from './VRText.jsx';
-import { ButtonShadow, ButtonBevel, HOVER_BLUE, BUTTON_COLORS } from './ButtonShadow.jsx';
+import { ButtonShadow, HOVER_BLUE, BUTTON_COLORS } from './ButtonShadow.jsx';
 import { SoundFX } from '../../services/audioService.js';
 import { LucideVRIcon } from './LucideVRIcon.jsx';
 import { WixarikaVRButton } from './WixarikaVRButton.jsx';
@@ -544,7 +544,7 @@ function DashboardTile({
   return (
     <group position={position}>
       {/* Sombra para que la tarjeta se perciba como botón */}
-      <ButtonShadow width={width + 0.03} height={height + 0.03} offset={0.06} opacity={0.5} />
+      <ButtonShadow width={width} height={height} offset={0.045} spread={0.1} opacity={0.42} />
 
       {/* Marco de oro bruñido exterior (azul y más grueso al apuntarlo) */}
       <mesh position={[0, 0, -0.001]}>
@@ -564,8 +564,6 @@ function DashboardTile({
         <meshBasicMaterial color={currentBg} toneMapped={false} />
       </mesh>
 
-      {/* Bisel en relieve (luz arriba/izquierda, sombra abajo/derecha) */}
-      <ButtonBevel width={width} height={height} />
 
 
       {/* Barra de progreso de Gaze Fuse */}
