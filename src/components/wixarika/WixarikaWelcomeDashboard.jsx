@@ -1,8 +1,7 @@
 import React, { useRef, useState, useEffect, useCallback } from 'react';
 import { Text } from './VRText.jsx';
-import { ButtonShadow, ButtonBevel, HOVER_BLUE } from './ButtonShadow.jsx';
+import { ButtonShadow, ButtonBevel, HOVER_BLUE, BUTTON_COLORS } from './ButtonShadow.jsx';
 import { SoundFX } from '../../services/audioService.js';
-import { TsikuriDiamond } from './TsikuriDiamond.jsx';
 import { LucideVRIcon } from './LucideVRIcon.jsx';
 import { WixarikaVRButton } from './WixarikaVRButton.jsx';
 import { BadgeCloseButton } from './BadgeCloseButton.jsx';
@@ -632,10 +631,11 @@ function DashboardTile({
   };
 
   // Colores claros inspirados en cantera de Tepic y oro ceremonial (cero negros)
-  const bgIdle = '#fbf7ee';
-  const bgHover = '#f3ebd6';
+  // Naranja de botón de la interfaz (las tarjetas se presionan: deben verse como botones)
+  const bgIdle = BUTTON_COLORS.bg;
+  const bgHover = BUTTON_COLORS.bgHover;
   const currentBg = isHovered ? bgHover : bgIdle;
-  const borderColor = isHovered ? HOVER_BLUE : '#d4af37';
+  const borderColor = isHovered ? HOVER_BLUE : BUTTON_COLORS.border;
 
   // Centrado vertical dinámico y proporcionado de icono y título
   const iconY = height * 0.16;
@@ -661,35 +661,12 @@ function DashboardTile({
         position={[0, 0, 0]}
       >
         <planeGeometry args={[width, height]} />
-        <meshBasicMaterial color={currentBg} />
+        <meshBasicMaterial color={currentBg} toneMapped={false} />
       </mesh>
 
       {/* Bisel en relieve (luz arriba/izquierda, sombra abajo/derecha) */}
       <ButtonBevel width={width} height={height} />
 
-      {/* Rombos protectores Tsikuri en esquinas */}
-      <group position={[0, 0, 0.003]}>
-        <TsikuriDiamond
-          size={0.055}
-          position={[-width / 2 + 0.055, height / 2 - 0.055, 0]}
-          colors={['#d4af37', accentColor, '#ffffff']}
-        />
-        <TsikuriDiamond
-          size={0.055}
-          position={[width / 2 - 0.055, height / 2 - 0.055, 0]}
-          colors={['#d4af37', accentColor, '#ffffff']}
-        />
-        <TsikuriDiamond
-          size={0.055}
-          position={[-width / 2 + 0.055, -height / 2 + 0.055, 0]}
-          colors={['#d4af37', accentColor, '#ffffff']}
-        />
-        <TsikuriDiamond
-          size={0.055}
-          position={[width / 2 - 0.055, -height / 2 + 0.055, 0]}
-          colors={['#d4af37', accentColor, '#ffffff']}
-        />
-      </group>
 
       {/* Barra de progreso de Gaze Fuse */}
       {isHovered && fuseProgress > 0 && (
@@ -712,7 +689,7 @@ function DashboardTile({
       <LucideVRIcon
         name={iconName}
         size={iconSize}
-        color={accentColor}
+        color={BUTTON_COLORS.text}
         position={[0, iconY, 0.004]}
         strokeWidth={2.6}
       />
@@ -721,7 +698,7 @@ function DashboardTile({
       <Text
         position={[0, titleY, 0.005]}
         fontSize={titleSize}
-        color="#1c1917"
+        color={BUTTON_COLORS.text}
         anchorX="center"
         anchorY="middle"
         maxWidth={width * 0.92}
@@ -920,29 +897,6 @@ export function WixarikaWelcomeDashboard({
         <meshBasicMaterial color="#faf6eb" transparent opacity={0.97} side={THREE.DoubleSide} />
       </mesh>
 
-      {/* 4. Rombos protectores Tsikuri en las 4 esquinas del panel monumental */}
-      <group position={[0, 0, 0.004]}>
-        <TsikuriDiamond
-          size={0.110}
-          position={[-panelWidth / 2 + 0.110, panelHeight / 2 - 0.110, 0]}
-          colors={['#c69214', UNIFIED_ICON_COLOR, '#ffffff']}
-        />
-        <TsikuriDiamond
-          size={0.110}
-          position={[panelWidth / 2 - 0.110, panelHeight / 2 - 0.110, 0]}
-          colors={['#c69214', UNIFIED_ICON_COLOR, '#ffffff']}
-        />
-        <TsikuriDiamond
-          size={0.110}
-          position={[-panelWidth / 2 + 0.110, -panelHeight / 2 + 0.110, 0]}
-          colors={['#c69214', UNIFIED_ICON_COLOR, '#ffffff']}
-        />
-        <TsikuriDiamond
-          size={0.110}
-          position={[panelWidth / 2 - 0.110, -panelHeight / 2 + 0.110, 0]}
-          colors={['#c69214', UNIFIED_ICON_COLOR, '#ffffff']}
-        />
-      </group>
 
       {/* Botón Badge de Cierre con cruz 'x' en la esquina superior derecha */}
       <BadgeCloseButton
@@ -1093,7 +1047,7 @@ export function WixarikaWelcomeDashboard({
           <group position={[0, 1.48, 0]}>
             <WixarikaVRButton
               id="btn-ref-back-top"
-              label="Volver"
+              label="Menú"
               iconName="arrow-left"
               variant="cantera"
               width={0.92}
@@ -1289,7 +1243,7 @@ export function WixarikaWelcomeDashboard({
           <group position={[0, 1.48, 0]}>
             <WixarikaVRButton
               id="btn-manual-back-top"
-              label="Volver"
+              label="Menú"
               iconName="arrow-left"
               variant="cantera"
               width={0.92}
@@ -1388,7 +1342,7 @@ export function WixarikaWelcomeDashboard({
           <group position={[0, 1.48, 0]}>
             <WixarikaVRButton
               id="btn-dev-back-top"
-              label="Volver"
+              label="Menú"
               iconName="arrow-left"
               variant="cantera"
               width={0.92}
@@ -1437,7 +1391,7 @@ export function WixarikaWelcomeDashboard({
           <group position={[0, 1.48, 0]}>
             <WixarikaVRButton
               id="btn-ref-detail-back-top"
-              label="Volver"
+              label="Menú"
               iconName="arrow-left"
               variant="cantera"
               width={0.92}
@@ -1538,29 +1492,6 @@ export function WixarikaWelcomeDashboard({
                     <meshBasicMaterial color="#fbf7ee" side={THREE.DoubleSide} />
                   </mesh>
 
-                  {/* Rombos protectores Tsikuri en las 4 esquinas */}
-                  <group position={[0, 0, 0.004]}>
-                    <TsikuriDiamond
-                      size={0.055}
-                      position={[-cardWidth / 2 + 0.065, cardHeight / 2 - 0.065, 0]}
-                      colors={['#c69214', UNIFIED_ICON_COLOR, '#ffffff']}
-                    />
-                    <TsikuriDiamond
-                      size={0.055}
-                      position={[cardWidth / 2 - 0.065, cardHeight / 2 - 0.065, 0]}
-                      colors={['#c69214', UNIFIED_ICON_COLOR, '#ffffff']}
-                    />
-                    <TsikuriDiamond
-                      size={0.055}
-                      position={[-cardWidth / 2 + 0.065, -cardHeight / 2 + 0.065, 0]}
-                      colors={['#c69214', UNIFIED_ICON_COLOR, '#ffffff']}
-                    />
-                    <TsikuriDiamond
-                      size={0.055}
-                      position={[cardWidth / 2 - 0.065, -cardHeight / 2 + 0.065, 0]}
-                      colors={['#c69214', UNIFIED_ICON_COLOR, '#ffffff']}
-                    />
-                  </group>
 
                   {/* Área de Imagen Superior (Misma imagen de los cuadros o portada de libros) */}
                   <group position={[0, 0.58, 0.002]}>
@@ -1714,7 +1645,7 @@ export function WixarikaWelcomeDashboard({
           <group position={[0, 1.48, 0]}>
             <WixarikaVRButton
               id="btn-books-back-top"
-              label="Volver"
+              label="Menú"
               iconName="arrow-left"
               variant="cantera"
               width={0.92}
@@ -1794,29 +1725,6 @@ export function WixarikaWelcomeDashboard({
               />
             </group>
 
-            {/* Rombos Tsikuri en las esquinas de la portada */}
-            <group position={[0, 0.0, 0.006]}>
-              <TsikuriDiamond
-                size={0.060}
-                position={[-1.96 / 2 + 0.045, 2.36 / 2 - 0.045, 0]}
-                colors={['#c69214', UNIFIED_ICON_COLOR, '#ffffff']}
-              />
-              <TsikuriDiamond
-                size={0.060}
-                position={[1.96 / 2 - 0.045, 2.36 / 2 - 0.045, 0]}
-                colors={['#c69214', UNIFIED_ICON_COLOR, '#ffffff']}
-              />
-              <TsikuriDiamond
-                size={0.060}
-                position={[-1.96 / 2 + 0.045, -2.36 / 2 + 0.045, 0]}
-                colors={['#c69214', UNIFIED_ICON_COLOR, '#ffffff']}
-              />
-              <TsikuriDiamond
-                size={0.060}
-                position={[1.96 / 2 - 0.045, -2.36 / 2 + 0.045, 0]}
-                colors={['#c69214', UNIFIED_ICON_COLOR, '#ffffff']}
-              />
-            </group>
 
           </group>
 
@@ -1957,7 +1865,7 @@ export function WixarikaWelcomeDashboard({
           <group position={[0, panelHeight / 2 - 0.21, 0]}>
             <WixarikaVRButton
               id="btn-videos-back-top"
-              label="Volver"
+              label="Menú"
               iconName="arrow-left"
               variant="cantera"
               width={0.92}

@@ -3,7 +3,6 @@ import { useFrame } from '@react-three/fiber';
 import { Text } from './VRText.jsx';
 import * as THREE from 'three';
 import { WixarikaVRButton } from './WixarikaVRButton.jsx';
-import { TsikuriDiamond } from './TsikuriDiamond.jsx';
 import { LucideVRIcon } from './LucideVRIcon.jsx';
 import { SoundFX } from '../../services/audioService.js';
 import {
@@ -552,16 +551,6 @@ export function WixarikaVRVideoPlayer({
             )}
           </mesh>
 
-          <TsikuriDiamond
-            size={0.055}
-            position={[-screenWidth / 2 + 0.030, screenHeight / 2 - 0.030, 0.006]}
-            colors={['#d4af37', '#b45309', '#ffffff']}
-          />
-          <TsikuriDiamond
-            size={0.055}
-            position={[screenWidth / 2 - 0.030, screenHeight / 2 - 0.030, 0.006]}
-            colors={['#d4af37', '#b45309', '#ffffff']}
-          />
 
           {showOverlay && (
             <group position={[0, 0, 0.004]}>

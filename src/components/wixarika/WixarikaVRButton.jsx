@@ -4,7 +4,6 @@ import { Text } from './VRText.jsx';
 import { ButtonShadow, ButtonBevel, HOVER_BLUE } from './ButtonShadow.jsx';
 import { SoundFX } from '../../services/audioService.js';
 import { WIXARIKA_VARIANTS, calculateAngularSize } from './wixarikaTheme.js';
-import { TsikuriDiamond } from './TsikuriDiamond.jsx';
 import { LucideVRIcon } from './LucideVRIcon.jsx';
 
 /**
@@ -32,7 +31,7 @@ export function WixarikaVRButton({
   unregisterMesh,
   hoveredId,
   fuseProgress = 0,
-  showDiamonds = true,
+  showDiamonds: _showDiamonds = false, // ya no se dibujan rombos en las esquinas
   disabled = false,
   distance = 2.0
 }) {
@@ -79,7 +78,7 @@ export function WixarikaVRButton({
 
   // Dinámica de color según estado (libre de tonos negros)
   const currentBg = disabled
-    ? (isCantera ? '#e2d8c3' : '#1e293b')
+    ? (isCantera ? '#e7c77e' : '#1e293b')
     : active
     ? theme.bgActive
     : isHovered
@@ -97,17 +96,13 @@ export function WixarikaVRButton({
   const currentTextColor = disabled
     ? '#64748b'
     : isCantera
-    ? (isHovered ? '#78350f' : '#1c1917')
+    ? theme.textColor
     : active
     ? '#ffffff'
     : isHovered
     ? '#ffffff'
     : theme.textColor;
 
-  // Dimensiones de rombos Tsikuri de las esquinas
-  const diamondSize = Math.min(height * 0.38, 0.07);
-  const cornerX = width / 2 - diamondSize * 0.45;
-  const cornerY = height / 2 - diamondSize * 0.45;
 
   // Tamaño de texto maximizado para garantizar legibilidad inmediata en visores VR
   const mainFontSize = Math.max(0.080, height * (sublabel ? 0.38 : 0.48));
@@ -133,7 +128,7 @@ export function WixarikaVRButton({
       {/* 2. Bisel interior de contraste armónico (libre de negro) */}
       <mesh position={[0, 0, -0.001]}>
         <planeGeometry args={[width + 0.012, height + 0.012]} />
-        <meshBasicMaterial color={isCantera ? '#e7dec8' : theme.borderColor} side={THREE.DoubleSide} />
+        <meshBasicMaterial color={isCantera ? '#c98a0b' : theme.borderColor} side={THREE.DoubleSide} />
       </mesh>
 
       {/* 3. Superficie táctil / colisionador principal del raycaster */}
@@ -147,40 +142,13 @@ export function WixarikaVRButton({
         <planeGeometry args={[width, height]} />
         <meshBasicMaterial
           color={currentBg}
-          transparent
-          opacity={0.94}
+          toneMapped={false}
           side={THREE.DoubleSide}
         />
       </mesh>
 
       {/* Bisel en relieve (luz arriba/izquierda, sombra abajo/derecha) */}
       {!disabled && <ButtonBevel width={width} height={height} thickness={Math.min(0.03, height * 0.11)} />}
-
-      {/* 4. Rombos protectores Tsikuri en las 4 esquinas */}
-      {showDiamonds && (
-        <group position={[0, 0, 0.005]}>
-          <TsikuriDiamond
-            size={diamondSize}
-            position={[-cornerX, cornerY, 0]}
-            colors={theme.chaquiraBeads}
-          />
-          <TsikuriDiamond
-            size={diamondSize}
-            position={[cornerX, cornerY, 0]}
-            colors={theme.chaquiraBeads}
-          />
-          <TsikuriDiamond
-            size={diamondSize}
-            position={[-cornerX, -cornerY, 0]}
-            colors={theme.chaquiraBeads}
-          />
-          <TsikuriDiamond
-            size={diamondSize}
-            position={[cornerX, -cornerY, 0]}
-            colors={theme.chaquiraBeads}
-          />
-        </group>
-      )}
 
       {/* 5. Barra de progreso Gaze Fuse Wixárika en el borde inferior */}
       {isHovered && fuseProgress > 0 && (

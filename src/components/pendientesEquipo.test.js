@@ -92,3 +92,12 @@ describe('Acerca de: manual de uso', () => {
     expect(VR_TUTORIAL_STEPS.some((l) => /botón del visor/i.test(l))).toBe(true);
   });
 });
+
+describe('Tutorial del visor con íconos', () => {
+  it('cada paso tiene su ícono de Lucide', async () => {
+    const { VR_TUTORIAL_ICONS } = await import('./wixarika/WixarikaVRTutorialPanel.jsx');
+    const { LUCIDE_SVG_PATHS } = await import('./wixarika/LucideVRIcon.jsx');
+    expect(VR_TUTORIAL_ICONS).toHaveLength(VR_TUTORIAL_STEPS.length);
+    VR_TUTORIAL_ICONS.forEach((name) => expect(LUCIDE_SVG_PATHS[name]).toBeDefined());
+  });
+});

@@ -3,8 +3,9 @@ import { useFrame, useThree } from '@react-three/fiber';
 import { Text } from './VRText.jsx';
 import * as THREE from 'three';
 import { WixarikaVRButton } from './WixarikaVRButton.jsx';
+import { LucideVRIcon } from './LucideVRIcon.jsx';
 
-const PANEL_W = 3.0;
+const PANEL_W = 3.4;
 const PANEL_H = 2.1;
 const DISTANCE = 2.4; // m frente al visitante (letra de ~2.7° de alto: se lee sin esfuerzo en el visor)
 const REFOLLOW_ANGLE = THREE.MathUtils.degToRad(50); // si se aleja más, el panel vuelve al frente
@@ -18,6 +19,9 @@ export const VR_TUTORIAL_STEPS = [
   'Mira una imagen 2 segundos para abrirla.',
   'O pulsa el botón del visor.'
 ];
+
+/** Ícono de Lucide de cada paso (mismo orden que VR_TUTORIAL_STEPS): mirar, esperar, pulsar. */
+export const VR_TUTORIAL_ICONS = ['eye', 'timer', 'hand-pointer'];
 
 /**
  * Tutorial inicial de la Experiencia VR (panel 3D frente al visitante).
@@ -97,18 +101,25 @@ export function WixarikaVRTutorialPanel({ onClose, registerMesh, unregisterMesh 
       </mesh>
 
       {VR_TUTORIAL_STEPS.map((line, i) => (
-        <Text
-          key={line}
-          position={[0, 0.62 - i * 0.36, 0.005]}
-          fontSize={0.135}
-          color="#1c1917"
-          anchorX="center"
-          anchorY="middle"
-          maxWidth={PANEL_W * 0.9}
-          textAlign="center"
-        >
-          {line}
-        </Text>
+        <group key={line} position={[-PANEL_W / 2 + 0.36, 0.62 - i * 0.38, 0.005]}>
+          <LucideVRIcon
+            name={VR_TUTORIAL_ICONS[i] || 'eye'}
+            size={0.2}
+            color="#b45309"
+            position={[0, 0, 0.001]}
+            strokeWidth={2.4}
+          />
+          <Text
+            position={[0.22, 0, 0]}
+            fontSize={0.135}
+            color="#1c1917"
+            anchorX="left"
+            anchorY="middle"
+            maxWidth={PANEL_W - 0.85}
+          >
+            {line}
+          </Text>
+        </group>
       ))}
 
       <WixarikaVRButton

@@ -176,14 +176,15 @@ export const WIXARIKA_VARIANTS = {
   cantera: {
     id: 'cantera',
     name: 'Cantera Ceremonial (Tonalidad Clara Museo)',
-    bgIdle: '#fbf8f0',
-    bgHover: '#f4ebd8',
-    bgActive: '#edd8b4',
-    borderColor: '#c69214',
-    borderGlow: '#d4af37',
-    textColor: '#1c1917',
-    accentColor: '#b45309',
-    fuseColor: '#b45309',
+    // Naranja de botón de la interfaz (mismo que "Menú principal") para que se lea como botón
+    bgIdle: '#E5A00D',
+    bgHover: '#f5b82e',
+    bgActive: '#d18f06',
+    borderColor: '#9a5b05',
+    borderGlow: '#b45309',
+    textColor: '#0B1A30',
+    accentColor: '#0B1A30',
+    fuseColor: '#0B1A30',
     chaquiraBeads: ['#c69214', '#b45309', '#0284c7', '#ffffff']
   }
 };

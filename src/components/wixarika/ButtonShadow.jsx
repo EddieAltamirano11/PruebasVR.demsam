@@ -4,6 +4,18 @@ import React from 'react';
 export const HOVER_BLUE = '#2563eb';
 
 /**
+ * Colores de TODO lo que se puede presionar en los paneles 3D: el mismo naranja del botón
+ * "Menú principal" de la interfaz, con texto e íconos azul marino. Los paneles informativos
+ * siguen en cantera clara, así los botones se distinguen de títulos y tarjetas de texto.
+ */
+export const BUTTON_COLORS = {
+  bg: '#E5A00D',
+  bgHover: '#f5b82e',
+  border: '#9a5b05',
+  text: '#0B1A30'
+};
+
+/**
  * Sombra suave detrás de un botón 3D (abajo a la derecha) para que se perciba como un botón
  * que se puede presionar y no como un panel plano. No cambia los colores del botón.
  * Dos capas: una sombra marcada y un halo más grande y tenue que imita el difuminado.

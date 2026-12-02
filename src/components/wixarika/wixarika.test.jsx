@@ -93,11 +93,14 @@ describe('Wixárika VR Design System - Contrast & Angular Ergonomics', () => {
       expect(compliance.ratio).toBeGreaterThanOrEqual(10.0); // ~10.1:1
     });
 
-    it('Charcoal text on Cantera Clara surface must exceed WCAG AAA (>= 7.0:1)', () => {
+    it('Navy text on the orange button surface must exceed WCAG AAA (>= 7.0:1)', () => {
+      // Los botones usan el naranja de la interfaz (#E5A00D) con texto azul marino (#0B1A30): ~7.8:1
       const canteraVariant = WIXARIKA_VARIANTS.cantera;
       const compliance = verifyWcagCompliance(canteraVariant.textColor, canteraVariant.bgIdle);
       expect(compliance.passesAAA).toBe(true);
-      expect(compliance.ratio).toBeGreaterThanOrEqual(12.0); // ~14:1
+      expect(compliance.ratio).toBeGreaterThanOrEqual(7.0);
+      // También al apuntarlo (naranja claro)
+      expect(verifyWcagCompliance(canteraVariant.textColor, canteraVariant.bgHover).passesAAA).toBe(true);
     });
   });
 

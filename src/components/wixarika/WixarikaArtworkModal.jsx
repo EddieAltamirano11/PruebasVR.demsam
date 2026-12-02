@@ -2,7 +2,6 @@ import React, { useRef, useEffect, useState } from 'react';
 import * as THREE from 'three';
 import { Text } from './VRText.jsx';
 import { SoundFX } from '../../services/audioService.js';
-import { TsikuriDiamond } from './TsikuriDiamond.jsx';
 import { LucideVRIcon } from './LucideVRIcon.jsx';
 import { BadgeCloseButton } from './BadgeCloseButton.jsx';
 
@@ -192,29 +191,6 @@ export function WixarikaArtworkModal({
         <meshBasicMaterial color="#faf6eb" side={THREE.DoubleSide} />
       </mesh>
 
-      {/* 4. Rombos protectores Tsikuri en las 4 esquinas del panel */}
-      <group position={[0, 0, 0.004]}>
-        <TsikuriDiamond
-          size={0.110}
-          position={[-panelWidth / 2 + 0.110, panelHeight / 2 - 0.110, 0]}
-          colors={['#c69214', UNIFIED_ICON_COLOR, '#ffffff']}
-        />
-        <TsikuriDiamond
-          size={0.110}
-          position={[panelWidth / 2 - 0.110, panelHeight / 2 - 0.110, 0]}
-          colors={['#c69214', UNIFIED_ICON_COLOR, '#ffffff']}
-        />
-        <TsikuriDiamond
-          size={0.110}
-          position={[-panelWidth / 2 + 0.110, -panelHeight / 2 + 0.110, 0]}
-          colors={['#c69214', UNIFIED_ICON_COLOR, '#ffffff']}
-        />
-        <TsikuriDiamond
-          size={0.110}
-          position={[panelWidth / 2 - 0.110, -panelHeight / 2 + 0.110, 0]}
-          colors={['#c69214', UNIFIED_ICON_COLOR, '#ffffff']}
-        />
-      </group>
 
       {/* Línea divisoria vertical ceremonial de oro entre columnas */}
       <mesh position={[dividerX, 0, 0.002]}>

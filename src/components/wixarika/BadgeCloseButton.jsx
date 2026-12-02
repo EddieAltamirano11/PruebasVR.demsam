@@ -1,9 +1,8 @@
 import React, { useRef, useEffect } from 'react';
 import * as THREE from 'three';
 import { SoundFX } from '../../services/audioService.js';
-import { TsikuriDiamond } from './TsikuriDiamond.jsx';
 import { LucideVRIcon } from './LucideVRIcon.jsx';
-import { ButtonShadow, ButtonBevel, HOVER_BLUE } from './ButtonShadow.jsx';
+import { ButtonShadow, ButtonBevel, HOVER_BLUE, BUTTON_COLORS } from './ButtonShadow.jsx';
 
 const UNIFIED_ICON_COLOR = '#b45309';
 
@@ -56,7 +55,7 @@ export function BadgeCloseButton({
       <mesh position={[0, 0, -0.001]}>
         <planeGeometry args={[size + (isHovered ? 0.05 : 0.024), size + (isHovered ? 0.05 : 0.024)]} />
         <meshBasicMaterial
-          color={isHovered ? HOVER_BLUE : '#c69214'}
+          color={isHovered ? HOVER_BLUE : BUTTON_COLORS.border}
           side={THREE.DoubleSide}
         />
       </mesh>
@@ -70,7 +69,8 @@ export function BadgeCloseButton({
       >
         <planeGeometry args={[size, size]} />
         <meshBasicMaterial
-          color={isHovered ? '#f4ebd8' : '#fbf7ee'}
+          color={isHovered ? BUTTON_COLORS.bgHover : BUTTON_COLORS.bg}
+          toneMapped={false}
           side={THREE.DoubleSide}
         />
       </mesh>
@@ -78,19 +78,6 @@ export function BadgeCloseButton({
       {/* Bisel en relieve (luz arriba/izquierda, sombra abajo/derecha) */}
       <ButtonBevel width={size} height={size} thickness={size * 0.08} />
 
-      {/* Rombos protectores Tsikuri diminutos en esquinas */}
-      <group position={[0, 0, 0.002]}>
-        <TsikuriDiamond
-          size={0.028}
-          position={[-size / 2 + 0.025, size / 2 - 0.025, 0]}
-          colors={['#c69214', UNIFIED_ICON_COLOR, '#ffffff']}
-        />
-        <TsikuriDiamond
-          size={0.028}
-          position={[size / 2 - 0.025, -size / 2 + 0.025, 0]}
-          colors={['#c69214', UNIFIED_ICON_COLOR, '#ffffff']}
-        />
-      </group>
 
       {/* Anillo de progreso Gaze Fuse */}
       {isHovered && fuseProgress > 0 && (
@@ -113,7 +100,7 @@ export function BadgeCloseButton({
       <LucideVRIcon
         name="x"
         size={size * 0.58}
-        color={UNIFIED_ICON_COLOR}
+        color={BUTTON_COLORS.text}
         position={[0, 0, 0.004]}
         strokeWidth={2.8}
       />
