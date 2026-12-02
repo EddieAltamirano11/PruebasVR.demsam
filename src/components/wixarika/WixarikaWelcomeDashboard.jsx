@@ -1549,17 +1549,17 @@ export function WixarikaWelcomeDashboard({
           </group>
 
           {/* Barra Inferior de Navegación y Paginador */}
-          <group position={[0, -1.40, 0]}>
+          <group position={[0, -1.50, 0]}>
             {totalRefPages > 1 && (
               <>
                 <WixarikaVRButton
                   id="btn-ref-nav-prev"
-                  label="Anterior"
+                  label={undefined}
                   iconName="chevron-left"
                   variant="cantera"
-                  width={1.40}
-                  height={0.28}
-                  position={[-1.50, 0, 0]}
+                  width={0.50}
+                  height={0.32}
+                  position={[-0.40, 0, 0]}
                   onClick={handlePrevRefPage}
                   registerMesh={registerMesh}
                   unregisterMesh={unregisterMesh}
@@ -1567,30 +1567,15 @@ export function WixarikaWelcomeDashboard({
                   fuseProgress={fuseProgress}
                 />
 
-                <group position={[0, 0, 0]}>
-                  <mesh position={[0, 0, -0.001]}>
-                    <planeGeometry args={[1.50, 0.26]} />
-                    <meshBasicMaterial color="#f4ebd8" />
-                  </mesh>
-                  <Text
-                    position={[0, 0, 0.001]}
-                    fontSize={0.115}
-                    color="#1c1917"
-                    anchorX="center"
-                    anchorY="middle"
-                  >
-                    {`Página ${refPageIndex + 1} de ${totalRefPages}`}
-                  </Text>
-                </group>
 
                 <WixarikaVRButton
                   id="btn-ref-nav-next"
-                  label="Siguiente"
+                  label={undefined}
                   iconName="chevron-right"
                   variant="cantera"
-                  width={1.40}
-                  height={0.28}
-                  position={[1.50, 0, 0]}
+                  width={0.50}
+                  height={0.32}
+                  position={[0.40, 0, 0]}
                   onClick={handleNextRefPage}
                   registerMesh={registerMesh}
                   unregisterMesh={unregisterMesh}
@@ -1600,23 +1585,6 @@ export function WixarikaWelcomeDashboard({
               </>
             )}
 
-            {totalRefPages <= 1 && (
-              <group position={[0, 0, 0]}>
-                <mesh position={[0, 0, -0.001]}>
-                  <planeGeometry args={[1.50, 0.26]} />
-                  <meshBasicMaterial color="#f4ebd8" />
-                </mesh>
-                <Text
-                  position={[0, 0, 0.001]}
-                  fontSize={0.115}
-                  color="#1c1917"
-                  anchorX="center"
-                  anchorY="middle"
-                >
-                  Página 1 de 1
-                </Text>
-              </group>
-            )}
           </group>
         </group>
       )}
@@ -1630,7 +1598,9 @@ export function WixarikaWelcomeDashboard({
           bookTitleText.length <= 28 ? 0.240 : bookTitleText.length <= 58 ? 0.205 : 0.180;
         // Altura estimada del título (1–3 líneas) para colocar debajo la línea dorada y la sinopsis
         const titleLines = bookTitleText.length <= 28 ? 1 : bookTitleText.length <= 58 ? 2 : 3;
-        const titleBottomY = 1.25 - titleLines * bookTitleFontSize * 1.14;
+        // El título empieza debajo de la X de cerrar (que baja hasta y = 1.14) para no encimarse con ella
+        const BOOK_TITLE_TOP = 1.06;
+        const titleBottomY = BOOK_TITLE_TOP - titleLines * bookTitleFontSize * 1.14;
         const dividerY = titleBottomY - 0.07;
         const synopsisTop = dividerY - 0.07;
         const synopsisBottom = -0.70;
@@ -1672,23 +1642,6 @@ export function WixarikaWelcomeDashboard({
             >
               LIBROS RECOMENDADOS · BIBLIOTECA SOLÓN ARGÜELLO
             </Text>
-
-            {/* Contador de libros: X de N */}
-            <group position={[2.08, 0, 0]}>
-              <mesh position={[0, 0, -0.001]}>
-                <planeGeometry args={[0.82, 0.24]} />
-                <meshBasicMaterial color="#f4ebd8" />
-              </mesh>
-              <Text
-                position={[0, 0, 0.001]}
-                fontSize={0.115}
-                color="#1c1917"
-                anchorX="center"
-                anchorY="middle"
-              >
-                {`${bookIndex + 1} de ${totalBooks}`}
-              </Text>
-            </group>
 
             {/* Línea divisoria superior dorada acotada al centro para no encimarse a botones ni cruz */}
             <mesh position={[0, -0.16, 0]}>
@@ -1738,12 +1691,12 @@ export function WixarikaWelcomeDashboard({
             {/* 1. Encabezado: Título Monumental */}
             <group position={[0, 0, 0]}>
               <Text
-                position={[0, 1.25, 0]}
+                position={[0, BOOK_TITLE_TOP, 0]}
                 fontSize={bookTitleFontSize}
                 color="#1c1917"
                 anchorX="center"
                 anchorY="top"
-                maxWidth={rightColWidth}
+                maxWidth={rightColWidth * 0.94}
                 textAlign="center"
                 lineHeight={1.14}
               >
@@ -1826,12 +1779,12 @@ export function WixarikaWelcomeDashboard({
             <group position={[0, -1.42, 0]}>
               <WixarikaVRButton
                 id="btn-books-nav-prev"
-                label="Libro Anterior"
+                label={undefined}
                 iconName="chevron-left"
                 variant="cantera"
-                width={1.74}
-                height={0.30}
-                position={[-1.00, 0, 0]}
+                width={0.56}
+                height={0.40}
+                position={[-0.40, 0, 0]}
                 onClick={handlePrevBook}
                 registerMesh={registerMesh}
                 unregisterMesh={unregisterMesh}
@@ -1841,12 +1794,12 @@ export function WixarikaWelcomeDashboard({
 
               <WixarikaVRButton
                 id="btn-books-nav-next"
-                label="Libro Siguiente"
+                label={undefined}
                 iconName="chevron-right"
                 variant="cantera"
-                width={1.74}
-                height={0.30}
-                position={[1.00, 0, 0]}
+                width={0.56}
+                height={0.40}
+                position={[0.40, 0, 0]}
                 onClick={handleNextBook}
                 registerMesh={registerMesh}
                 unregisterMesh={unregisterMesh}
@@ -1894,27 +1847,11 @@ export function WixarikaWelcomeDashboard({
             </Text>
           </group>
 
-          {/* Selector de Videos: Anterior, título del video, Siguiente */}
+          {/* Título del video (Anterior/Siguiente están en la barra de controles del reproductor) */}
           <group position={[0, panelHeight / 2 - 0.55, 0]}>
-            <WixarikaVRButton
-              id="btn-dash-video-prev"
-              label="Anterior"
-              iconName="chevron-left"
-              variant="cantera"
-              width={1.20}
-              height={0.28}
-              position={[-2.48, 0, 0]}
-              onClick={handlePrevVideo}
-              registerMesh={registerMesh}
-              unregisterMesh={unregisterMesh}
-              hoveredId={hoveredId}
-              fuseProgress={fuseProgress}
-              showDiamonds={false}
-            />
-
             <group position={[0, 0, 0]}>
               <mesh position={[0, 0, -0.001]}>
-                <planeGeometry args={[3.70, 0.34]} />
+                <planeGeometry args={[5.20, 0.34]} />
                 <meshBasicMaterial color="#f4ebd8" />
               </mesh>
               <AutoFitText
@@ -1926,7 +1863,7 @@ export function WixarikaWelcomeDashboard({
                 color="#1c1917"
                 anchorX="center"
                 anchorY="middle"
-                maxWidth={3.58}
+                maxWidth={5.0}
                 textAlign="center"
                 lineHeight={1.05}
               >
@@ -1934,21 +1871,6 @@ export function WixarikaWelcomeDashboard({
               </AutoFitText>
             </group>
 
-            <WixarikaVRButton
-              id="btn-dash-video-next"
-              label="Siguiente"
-              iconName="chevron-right"
-              variant="cantera"
-              width={1.20}
-              height={0.28}
-              position={[2.48, 0, 0]}
-              onClick={handleNextVideo}
-              registerMesh={registerMesh}
-              unregisterMesh={unregisterMesh}
-              hoveredId={hoveredId}
-              fuseProgress={fuseProgress}
-              showDiamonds={false}
-            />
           </group>
 
           {/* Reproductor en modo sala (pantalla 5.20 × 2.925 m, sin ficha) */}
@@ -1959,6 +1881,8 @@ export function WixarikaWelcomeDashboard({
                 quality={videoQuality}
                 onQualityChange={setVideoQuality}
                 theater
+                onPrev={totalVideos > 1 ? handlePrevVideo : undefined}
+                onNext={totalVideos > 1 ? handleNextVideo : undefined}
                 registerMesh={registerMesh}
                 unregisterMesh={unregisterMesh}
                 hoveredId={hoveredId}

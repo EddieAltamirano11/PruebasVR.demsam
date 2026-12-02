@@ -25,6 +25,9 @@ export function WixarikaVRVideoPlayer({
   onToggleCinemaMode,
   // theater: pantalla grande fija (5.20 × 2.925 m) sin ficha ni botón Ampliar/Ver Ficha
   theater = false,
+  // Video anterior / siguiente (botones solo con ícono junto a reproducir y audio)
+  onPrev,
+  onNext,
   onPlaybackChange,
   onRegister,
   onUnregister,
@@ -660,7 +663,7 @@ export function WixarikaVRVideoPlayer({
               active={isPlaying}
               width={0.50}
               height={0.38}
-              position={[-2.30, 0, 0]}
+              position={[-1.66, 0, 0]}
               onClick={handleTogglePlay}
               onRegister={onRegister}
               onUnregister={onUnregister}
@@ -678,7 +681,7 @@ export function WixarikaVRVideoPlayer({
               active={isMuted}
               width={0.50}
               height={0.38}
-              position={[-1.66, 0, 0]}
+              position={[-0.38, 0, 0]}
               onClick={handleToggleMute}
               onRegister={onRegister}
               onUnregister={onUnregister}
@@ -688,6 +691,38 @@ export function WixarikaVRVideoPlayer({
               fuseProgress={fuseProgress}
               showDiamonds={false}
             />
+            {onPrev && (
+              <WixarikaVRButton
+                id="btn-video-prev"
+                iconName="chevron-left"
+                variant="cantera"
+                width={0.50}
+                height={0.38}
+                position={[-2.30, 0, 0]}
+                onClick={onPrev}
+                registerMesh={registerMesh}
+                unregisterMesh={unregisterMesh}
+                hoveredId={hoveredId}
+                fuseProgress={fuseProgress}
+                showDiamonds={false}
+              />
+            )}
+            {onNext && (
+              <WixarikaVRButton
+                id="btn-video-next"
+                iconName="chevron-right"
+                variant="cantera"
+                width={0.50}
+                height={0.38}
+                position={[-1.02, 0, 0]}
+                onClick={onNext}
+                registerMesh={registerMesh}
+                unregisterMesh={unregisterMesh}
+                hoveredId={hoveredId}
+                fuseProgress={fuseProgress}
+                showDiamonds={false}
+              />
+            )}
           </group>
         ) : cinemaMode ? (
           <group position={[0, -1.28, 0.014]}>
