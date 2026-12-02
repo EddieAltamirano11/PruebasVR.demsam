@@ -5,6 +5,7 @@ import { SoundFX } from '../../services/audioService.js';
 import { LucideVRIcon } from './LucideVRIcon.jsx';
 import { WixarikaVRButton } from './WixarikaVRButton.jsx';
 import { BadgeCloseButton } from './BadgeCloseButton.jsx';
+import { panelLayout, gridRows, gridCols, CLOSE_BUTTON_SIZE, MENU_BUTTON_SIZE } from './panelGrid.js';
 import { WixarikaVRVideoPlayer } from './WixarikaVRVideoPlayer.jsx';
 import { DEFAULT_WIXARIKA_VIDEOS } from './WixarikaVRVideoPanel.jsx';
 import * as THREE from 'three';
@@ -658,6 +659,8 @@ export function WixarikaWelcomeDashboard({
   const isVideoView = currentView === 'videos';
   const panelWidth = isVideoView ? 7.60 : 6.40;
   const panelHeight = isVideoView ? 4.30 : 3.50;
+  // Cuadrícula común: barra superior (Menú | título | X) y cuerpo. Menú y X comparten fila.
+  const layout = panelLayout(panelWidth, panelHeight);
   const [isAudioActive, setIsAudioActive] = useState(false);
 
   // Sincronizar vista si el componente padre cambia initialView (ej. 'home' vs 'about')
@@ -790,6 +793,13 @@ export function WixarikaWelcomeDashboard({
     setCurrentView('references_detail');
   }, []);
 
+  // Referencias: fila de tarjetas (1fr) y fila de flechas; las tarjetas (2.40 m de alto) se escalan a su fila
+  const refRows = (() => {
+    const [cards, nav] = gridRows(layout.body.height, ['1fr', 0.40], { gap: 0.10, padStart: 0.02, padEnd: 0.02 })
+      .map((r) => ({ ...r, y: r.y + layout.body.y }));
+    return { cards, nav, cardScale: Math.min(1, cards.height / 2.40) };
+  })();
+
   return (
     <group position={position} rotation={rotation}>
       {/* 1. Marco exterior de madera de nogal ceremonial */}
@@ -819,8 +829,8 @@ export function WixarikaWelcomeDashboard({
       {/* Botón Badge de Cierre con cruz 'x' en la esquina superior derecha */}
       <BadgeCloseButton
         id="btn-dash-close-top"
-        size={0.42}
-        position={[panelWidth / 2 - 0.36, panelHeight / 2 - 0.40, 0.01]}
+        size={CLOSE_BUTTON_SIZE}
+        position={[layout.close.x, layout.close.y, 0.01]}
         onClick={handleClose}
         registerMesh={registerMesh}
         unregisterMesh={unregisterMesh}
@@ -962,15 +972,15 @@ export function WixarikaWelcomeDashboard({
       {currentView === 'about' && (
         <group position={[0, 0, 0.005]}>
           {/* Barra Superior con botón Volver al Menú (solo flecha <-) y Título REFERENCIAS */}
-          <group position={[0, 1.48, 0]}>
+          <group position={[0, layout.header.y, 0]}>
             <WixarikaVRButton
               id="btn-ref-back-top"
               label="Menú"
               iconName="arrow-left"
               variant="cantera"
-              width={0.92}
-              height={0.30}
-              position={[-2.62, 0, 0]}
+              width={MENU_BUTTON_SIZE[0]}
+              height={MENU_BUTTON_SIZE[1]}
+              position={[layout.menu.x, 0, 0]}
               onClick={handleReturnHome}
               registerMesh={registerMesh}
               unregisterMesh={unregisterMesh}
@@ -980,12 +990,12 @@ export function WixarikaWelcomeDashboard({
             />
 
             <Text
-              position={[0, 0.02, 0]}
+              position={[0, 0, 0]}
               fontSize={0.210}
               color="#1c1917"
               anchorX="center"
               anchorY="middle"
-              maxWidth={panelWidth * 0.64}
+              maxWidth={layout.titleCenteredWidth}
               textAlign="center"
             >
               REFERENCIAS
@@ -1158,15 +1168,15 @@ export function WixarikaWelcomeDashboard({
       {/* ===================================================================== */}
       {currentView === 'manual' && (
         <group position={[0, 0, 0.005]}>
-          <group position={[0, 1.48, 0]}>
+          <group position={[0, layout.header.y, 0]}>
             <WixarikaVRButton
               id="btn-manual-back-top"
               label="Menú"
               iconName="arrow-left"
               variant="cantera"
-              width={0.92}
-              height={0.30}
-              position={[-2.62, 0, 0]}
+              width={MENU_BUTTON_SIZE[0]}
+              height={MENU_BUTTON_SIZE[1]}
+              position={[layout.menu.x, 0, 0]}
               onClick={handleReturnToAbout}
               registerMesh={registerMesh}
               unregisterMesh={unregisterMesh}
@@ -1175,12 +1185,12 @@ export function WixarikaWelcomeDashboard({
               showDiamonds={false}
             />
             <Text
-              position={[0, 0.02, 0]}
+              position={[0, 0, 0]}
               fontSize={0.210}
               color="#1c1917"
               anchorX="center"
               anchorY="middle"
-              maxWidth={panelWidth * 0.64}
+              maxWidth={layout.titleCenteredWidth}
               textAlign="center"
             >
               MANUAL DE USO
@@ -1257,15 +1267,15 @@ export function WixarikaWelcomeDashboard({
       {/* ===================================================================== */}
       {currentView === 'developers' && (
         <group position={[0, 0, 0.005]}>
-          <group position={[0, 1.48, 0]}>
+          <group position={[0, layout.header.y, 0]}>
             <WixarikaVRButton
               id="btn-dev-back-top"
               label="Menú"
               iconName="arrow-left"
               variant="cantera"
-              width={0.92}
-              height={0.30}
-              position={[-2.62, 0, 0]}
+              width={MENU_BUTTON_SIZE[0]}
+              height={MENU_BUTTON_SIZE[1]}
+              position={[layout.menu.x, 0, 0]}
               onClick={handleReturnToAbout}
               registerMesh={registerMesh}
               unregisterMesh={unregisterMesh}
@@ -1275,12 +1285,12 @@ export function WixarikaWelcomeDashboard({
             />
 
             <Text
-              position={[0, 0.02, 0]}
+              position={[0, 0, 0]}
               fontSize={0.210}
               color="#1c1917"
               anchorX="center"
               anchorY="middle"
-              maxWidth={panelWidth * 0.64}
+              maxWidth={layout.titleCenteredWidth}
               textAlign="center"
             >
               DESARROLLADORES
@@ -1373,15 +1383,15 @@ export function WixarikaWelcomeDashboard({
       {currentView === 'references_detail' && (
         <group position={[0, 0, 0.005]}>
           {/* Barra Superior con botón Volver a Referencias (solo flecha <-) y Título de Sección */}
-          <group position={[0, 1.48, 0]}>
+          <group position={[0, layout.header.y, 0]}>
             <WixarikaVRButton
               id="btn-ref-detail-back-top"
               label="Menú"
               iconName="arrow-left"
               variant="cantera"
-              width={0.92}
-              height={0.30}
-              position={[-2.62, 0, 0]}
+              width={MENU_BUTTON_SIZE[0]}
+              height={MENU_BUTTON_SIZE[1]}
+              position={[layout.menu.x, 0, 0]}
               onClick={handleReturnToAbout}
               registerMesh={registerMesh}
               unregisterMesh={unregisterMesh}
@@ -1391,12 +1401,12 @@ export function WixarikaWelcomeDashboard({
             />
 
             <Text
-              position={[0, 0.02, 0]}
+              position={[0, 0, 0]}
               fontSize={0.170}
               color="#1c1917"
               anchorX="center"
               anchorY="middle"
-              maxWidth={panelWidth * 0.64}
+              maxWidth={layout.titleCenteredWidth}
               textAlign="center"
             >
               {activeRefCategory === 'deidades'
@@ -1409,8 +1419,8 @@ export function WixarikaWelcomeDashboard({
             </Text>
           </group>
 
-          {/* Dos Tarjetas Verticales por Pantalla */}
-          <group position={[0, -0.04, 0]}>
+          {/* Dos Tarjetas Verticales por Pantalla (fila 1fr de la cuadrícula; las flechas van en su propia fila) */}
+          <group position={[0, refRows.cards.y, 0]} scale={[refRows.cardScale, refRows.cardScale, 1]}>
             {refItems.length === 0 && (
               <group position={[0, 0, 0]}>
                 <mesh position={[0, 0, -0.002]}>
@@ -1549,7 +1559,7 @@ export function WixarikaWelcomeDashboard({
           </group>
 
           {/* Barra Inferior de Navegación y Paginador */}
-          <group position={[0, -1.50, 0]}>
+          <group position={[0, refRows.nav.y, 0]}>
             {totalRefPages > 1 && (
               <>
                 <WixarikaVRButton
@@ -1596,34 +1606,43 @@ export function WixarikaWelcomeDashboard({
         const bookTitleText = currentBook?.title || currentBook?.titulo || 'Libro sin título';
         const bookTitleFontSize =
           bookTitleText.length <= 28 ? 0.240 : bookTitleText.length <= 58 ? 0.205 : 0.180;
-        // Altura estimada del título (1–3 líneas) para colocar debajo la línea dorada y la sinopsis
+        // Altura estimada del título (1–3 líneas)
         const titleLines = bookTitleText.length <= 28 ? 1 : bookTitleText.length <= 58 ? 2 : 3;
-        // El título empieza debajo de la X de cerrar (que baja hasta y = 1.14) para no encimarse con ella
-        const BOOK_TITLE_TOP = 1.06;
-        const titleBottomY = BOOK_TITLE_TOP - titleLines * bookTitleFontSize * 1.14;
-        const dividerY = titleBottomY - 0.07;
-        const synopsisTop = dividerY - 0.07;
-        const synopsisBottom = -0.70;
-        const synopsisHeight = synopsisTop - synopsisBottom;
-        const synopsisCenter = (synopsisTop + synopsisBottom) / 2;
+        const titleHeight = titleLines * bookTitleFontSize * 1.14;
+        // Cuadrícula del cuerpo (debajo de la barra Menú | título | X):
+        // columnas 1fr (portada) | 2fr (datos); filas de la columna de datos:
+        // título | línea | sinopsis (1fr) | autor e ISBN | anterior/siguiente
+        const { body } = layout;
+        const [coverCol, dataCol] = gridCols(panelWidth, ['1fr', '2fr'], { gap: 0.16, padStart: 0.14, padEnd: 0.14 });
+        const [titleRow, dividerRow, synopsisRow, fichaRow, navRow] = gridRows(
+          body.height,
+          [titleHeight, 0.02, '1fr', 0.48, 0.40],
+          { gap: 0.10, padStart: 0.04, padEnd: 0.02 }
+        ).map((r) => ({ ...r, top: r.top + body.y, bottom: r.bottom + body.y, y: r.y + body.y }));
+        const BOOK_TITLE_TOP = titleRow.top;
+        const dividerY = dividerRow.y;
+        const synopsisHeight = synopsisRow.height;
+        const synopsisCenter = synopsisRow.y;
         const bookAuthor = currentBook?.author || currentBook?.autor || 'Autor desconocido';
         const bookYear = currentBook?.year || currentBook?.anio;
         const bookCode = currentBook?.isbn || currentBook?.callNumber || currentBook?.code || currentBook?.codigo || 'Sin registro';
-        const rightColX = -panelWidth / 2 + panelWidth / 3 + (panelWidth * 2) / 3 / 2;
-        const rightColWidth = (panelWidth * 2 / 3) * 0.92; // ~3.92m
+        const rightColX = dataCol.x;
+        const rightColWidth = dataCol.width / 0.98;
+        // Portada: cabe en su celda conservando la proporción 2.04 × 2.44
+        const coverScale = Math.min(coverCol.width / 2.04, body.height / 2.44);
 
         return (
         <group position={[0, 0, 0.005]}>
           {/* Barra Superior con botón Volver al Menú (solo icono de flecha), título y paginador */}
-          <group position={[0, 1.48, 0]}>
+          <group position={[0, layout.header.y, 0]}>
             <WixarikaVRButton
               id="btn-books-back-top"
               label="Menú"
               iconName="arrow-left"
               variant="cantera"
-              width={0.92}
-              height={0.30}
-              position={[-2.62, 0, 0]}
+              width={MENU_BUTTON_SIZE[0]}
+              height={MENU_BUTTON_SIZE[1]}
+              position={[layout.menu.x, 0, 0]}
               onClick={handleReturnHome}
               registerMesh={registerMesh}
               unregisterMesh={unregisterMesh}
@@ -1633,33 +1652,33 @@ export function WixarikaWelcomeDashboard({
             />
 
             <Text
-              position={[-0.08, 0.02, 0]}
+              position={[0, 0, 0]}
               fontSize={0.130}
               color="#1c1917"
               anchorX="center"
               anchorY="middle"
-              maxWidth={3.80}
+              maxWidth={layout.titleCenteredWidth}
             >
               LIBROS RECOMENDADOS · BIBLIOTECA SOLÓN ARGÜELLO
             </Text>
 
-            {/* Línea divisoria superior dorada acotada al centro para no encimarse a botones ni cruz */}
-            <mesh position={[0, -0.16, 0]}>
-              <planeGeometry args={[3.60, 0.006]} />
+            {/* Línea divisoria dorada bajo la barra superior */}
+            <mesh position={[0, layout.dividerY - layout.header.y, 0]}>
+              <planeGeometry args={[panelWidth - 0.28, 0.006]} />
               <meshBasicMaterial color="#d4af37" />
             </mesh>
           </group>
 
           {/* Línea divisoria vertical ceremonial de oro entre las dos columnas (1/3 y 2/3) */}
-          <mesh position={[-panelWidth / 2 + panelWidth / 3, -0.15, 0.002]}>
-            <planeGeometry args={[0.008, 2.86]} />
+          <mesh position={[(coverCol.right + dataCol.left) / 2, body.y, 0.002]}>
+            <planeGeometry args={[0.008, body.height]} />
             <meshBasicMaterial color="#d4af37" side={THREE.DoubleSide} />
           </mesh>
 
           {/* ================================================================= */}
           {/* COLUMNA IZQUIERDA (1/3 DEL PANEL, ~2.13m): PORTADA DEL LIBRO      */}
           {/* ================================================================= */}
-          <group position={[-panelWidth / 2 + (panelWidth / 3) / 2, 0, 0.005]}>
+          <group position={[coverCol.x, body.y, 0.005]} scale={[coverScale, coverScale, 1]}>
             {/* Marco de nogal exterior de la portada */}
             <mesh position={[0, 0.0, 0.001]}>
               <planeGeometry args={[2.04, 2.44]} />
@@ -1739,7 +1758,7 @@ export function WixarikaWelcomeDashboard({
             </group>
 
             {/* 3. Ficha inferior: Autor e ISBN juntos */}
-            <group position={[0, -0.99, 0]}>
+            <group position={[0, fichaRow.y, 0]}>
               <mesh position={[0, 0, -0.001]}>
                 <planeGeometry args={[rightColWidth * 0.98, 0.46]} />
                 <meshBasicMaterial color="#fbf7ee" side={THREE.DoubleSide} />
@@ -1776,7 +1795,7 @@ export function WixarikaWelcomeDashboard({
             </group>
 
             {/* 4. Barra Inferior de Navegación de Libros (Anterior / Siguiente) */}
-            <group position={[0, -1.42, 0]}>
+            <group position={[0, navRow.y, 0]}>
               <WixarikaVRButton
                 id="btn-books-nav-prev"
                 label={undefined}
@@ -1815,18 +1834,25 @@ export function WixarikaWelcomeDashboard({
       {/* ===================================================================== */}
       {/* VISTA D: SALA AUDIOVISUAL Y VIDEOS DOCUMENTALES                      */}
       {/* ===================================================================== */}
-      {currentView === 'videos' && (
+      {currentView === 'videos' && (() => {
+        // Cuerpo: pantalla (5.20 × 2.925 m) y debajo la barra de tiempo y controles (0.56 m)
+        const screenH = (5.20 * 9) / 16;
+        const [screenRow] = gridRows(layout.body.height, [screenH, 0.56], {
+          padStart: Math.max(0, (layout.body.height - screenH - 0.56) / 2)
+        });
+        const videoScreenY = layout.body.y + screenRow.y;
+        return (
         <group position={[0, 0, 0.005]}>
           {/* Barra Superior: Volver + título de la sala */}
-          <group position={[0, panelHeight / 2 - 0.21, 0]}>
+          <group position={[0, layout.header.y, 0]}>
             <WixarikaVRButton
               id="btn-videos-back-top"
               label="Menú"
               iconName="arrow-left"
               variant="cantera"
-              width={0.92}
-              height={0.30}
-              position={[-panelWidth / 2 + 0.58, 0, 0]}
+              width={MENU_BUTTON_SIZE[0]}
+              height={MENU_BUTTON_SIZE[1]}
+              position={[layout.menu.x, 0, 0]}
               onClick={handleReturnHome}
               registerMesh={registerMesh}
               unregisterMesh={unregisterMesh}
@@ -1835,47 +1861,32 @@ export function WixarikaWelcomeDashboard({
               showDiamonds={false}
             />
 
-            <Text
-              position={[0, 0.02, 0]}
-              fontSize={0.150}
+            {/* Título del video en la barra superior, entre Menú y la X */}
+            <AutoFitText
+              key={currentVideo?.id}
+              position={[0, 0, 0.001]}
+              fontSize={0.165}
+              maxHeight={layout.header.height - 0.04}
+              minScale={0.7}
               color="#1c1917"
               anchorX="center"
               anchorY="middle"
-              maxWidth={4.60}
+              maxWidth={layout.titleCenteredWidth}
+              textAlign="center"
+              lineHeight={1.05}
             >
-              SALA AUDIOVISUAL · BIBLIOTECA SOLÓN ARGÜELLO
-            </Text>
-          </group>
+              {currentVideo?.title || 'SALA AUDIOVISUAL'}
+            </AutoFitText>
 
-          {/* Título del video (Anterior/Siguiente están en la barra de controles del reproductor) */}
-          <group position={[0, panelHeight / 2 - 0.55, 0]}>
-            <group position={[0, 0, 0]}>
-              <mesh position={[0, 0, -0.001]}>
-                <planeGeometry args={[5.20, 0.34]} />
-                <meshBasicMaterial color="#f4ebd8" />
-              </mesh>
-              <AutoFitText
-                key={currentVideo?.id}
-                position={[0, 0, 0.001]}
-                fontSize={0.165}
-                maxHeight={0.30}
-                minScale={0.7}
-                color="#1c1917"
-                anchorX="center"
-                anchorY="middle"
-                maxWidth={5.0}
-                textAlign="center"
-                lineHeight={1.05}
-              >
-                {currentVideo?.title || ''}
-              </AutoFitText>
-            </group>
-
+            <mesh position={[0, layout.dividerY - layout.header.y, 0]}>
+              <planeGeometry args={[panelWidth - 0.28, 0.006]} />
+              <meshBasicMaterial color="#d4af37" />
+            </mesh>
           </group>
 
           {/* Reproductor en modo sala (pantalla 5.20 × 2.925 m, sin ficha) */}
           {currentVideo && (
-            <group position={[0, panelHeight / 2 - 0.75 - (5.20 * 9) / 16 / 2, 0]}>
+            <group position={[0, videoScreenY, 0]}>
               <WixarikaVRVideoPlayer
                 video={currentVideo}
                 quality={videoQuality}
@@ -1891,7 +1902,8 @@ export function WixarikaWelcomeDashboard({
             </group>
           )}
         </group>
-      )}
+        );
+      })()}
     </group>
   );
 }

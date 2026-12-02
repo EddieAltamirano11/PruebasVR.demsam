@@ -48,10 +48,10 @@ export const WIXARIKA_ARTWORKS = [
     sourceIds: ARTWORK_SOURCES['deidad_tayau'],
     keywords: [
       'Nuestro Padre, el Sol',
-      'Padre de Tamatsi, Nuestro Hermano Mayor',
-      'Creado por los primeros chamanes'
+      'Hijo del Abuelo Fuego',
+      'Kauyumari lo subió al cielo'
     ],
-    description: 'Tayau es Nuestro Padre Sol. Un relato antiguo cuenta que los primeros chamanes lo crearon al arrojar a un horno al hijo de la Madre Maíz. Tamatsi, Nuestro Hermano Mayor, se considera hijo del Sol.'
+    description: 'Tayau, Nuestro Padre Sol, es hijo del Abuelo Fuego. Castiga a quien se porta mal y da fuerza a quien sigue la costumbre. Un relato cuenta que el Hermano Mayor Venado lo subió al cielo con sus cuernos.'
   },
   {
     id: 'deidad_kauyumari',
@@ -89,11 +89,11 @@ export const WIXARIKA_ARTWORKS = [
     matcher: (name) => name.includes('takutsi'),
     sourceIds: ARTWORK_SOURCES['deidad_takutsi'],
     keywords: [
-      'De ella nace toda la vegetación',
-      'Madre de los dioses y del Abuelo Fuego',
-      'Se le pide larga vida'
+      'Madre de las diosas y los dioses',
+      'Diosa del mundo húmedo',
+      'Vigila los nacimientos y la salud'
     ],
-    description: 'Takutsi Nakawe, Nuestra Abuela Crecimiento, es la madre de los dioses, en especial del Abuelo Fuego. Toda la vegetación nace de ella, la tierra le pertenece y la gente le pide larga vida porque es muy anciana.'
+    description: 'Takutsi Nakawe, Nuestra Abuela Crecimiento, es la madre de las diosas y los dioses. Es la diosa más poderosa del mundo húmedo: se expresa en la lluvia, los truenos y las nubes, y vigila los nacimientos y la salud.'
   },
   {
     id: 'deidad_niwetsika',

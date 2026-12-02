@@ -2,7 +2,8 @@
  * Fuentes del museo (APA 7). Todas se verificaron abriendo el enlace: cargan sin muro de pago y su
  * contenido respalda lo que se afirma en las fichas. No se usan wikis ni libros solo impresos.
  *
- * - `cita`: cita en el texto (autor y año), la que se muestra bajo la foto de cada ficha.
+ * - `cita`: cita en el texto (autor y año). Bajo la foto de cada ficha se muestra con la página del PDF
+ *   en que se basa el texto: "Chapela (2021, p. 10)".
  * - `apa`: referencia completa en APA 7.
  * - `url`: enlace que abre el botón "Ver fuente" (debe funcionar). Si la referencia lleva DOI y el DOI
  *   no resuelve, `url` apunta a la copia oficial que sí abre.
@@ -38,13 +39,6 @@ export const SOURCES = {
     url: 'https://www.gob.mx/cms/uploads/attachment/file/798406/Libro-Relatos-de-los-wixaritari.pdf',
     cover: '/referencias/huerta2023.jpg'
   },
-  lumholtz1900: {
-    cita: 'Lumholtz (1900)',
-    apa:
-      'Lumholtz, C. (1900). Symbolism of the Huichol Indians (Memoirs of the American Museum of Natural History, Vol. 3, Pt. 1). American Museum of Natural History.',
-    url: 'https://archive.org/details/symbolismofhuich00lumh',
-    cover: '/referencias/lumholtz1900.jpg'
-  },
   quinonez2019: {
     cita: 'Quiñonez Tapia et al. (2019)',
     apa:
@@ -74,43 +68,63 @@ export const SOURCES = {
   }
 };
 
-/** Fuentes que respaldan la información de cada ficha (cuadro o platillo), en orden de importancia. */
-export const ARTWORK_SOURCES = {
-  deidad_tatewari: ['rodriguez2018', 'chapela2021'],
-  deidad_tayau: ['lumholtz1900', 'rodriguez2018'],
-  deidad_kauyumari: ['rodriguez2018', 'huerta2023'],
-  deidad_takutsi: ['lumholtz1900', 'rodriguez2018'],
-  deidad_niwetsika: ['rodriguez2018', 'huerta2023'],
-  deidad_haramara: ['chapela2021', 'rodriguez2018'],
-  fiesta_namawita: ['pacheco2016', 'rodriguez2018'],
-  fiesta_tatei: ['pacheco2016'],
-  fiesta_hikuri: ['rodriguez2018'],
-  gastro_tortillas: ['quinonez2019'],
-  gastro_tamales: ['quinonez2019'],
-  gastro_atole: ['quinonez2019', 'chapela2021', 'lumholtz1900'],
-  gastro_maiz_tostado: ['quinonez2019']
+/**
+ * Fuentes y páginas que respaldan el texto de cada ficha (cuadro o platillo), en orden de importancia.
+ * Las páginas son las impresas en el documento (no las del visor de PDF). El detalle de qué fragmento
+ * se parafraseó en cada ficha está en el documento "Fuentes y paráfrasis del Museo Virtual Wixárika".
+ */
+export const ARTWORK_CITATIONS = {
+  deidad_tatewari: [['rodriguez2018', '24'], ['chapela2021', '10']],
+  deidad_tayau: [['chapela2021', '56, 64'], ['rodriguez2018', '45']],
+  deidad_kauyumari: [['rodriguez2018', '83'], ['huerta2023', '1, 3']],
+  deidad_takutsi: [['chapela2021', '51'], ['rodriguez2018', '45']],
+  deidad_niwetsika: [['rodriguez2018', '45, 99-100']],
+  deidad_haramara: [['chapela2021', '6'], ['rodriguez2018', '45']],
+  fiesta_namawita: [['pacheco2016', '16'], ['rodriguez2018', '99']],
+  fiesta_tatei: [['pacheco2016', '16']],
+  fiesta_hikuri: [['rodriguez2018', '121']],
+  gastro_tortillas: [['quinonez2019', '19']],
+  gastro_tamales: [['quinonez2019', '19']],
+  gastro_atole: [['quinonez2019', '19'], ['chapela2021', '19'], ['rodriguez2018', '119']],
+  gastro_maiz_tostado: [['quinonez2019', '19']]
 };
+
+/** Solo los identificadores de las fuentes de cada ficha. */
+export const ARTWORK_SOURCES = Object.fromEntries(
+  Object.entries(ARTWORK_CITATIONS).map(([artworkId, list]) => [artworkId, list.map(([id]) => id)])
+);
 
 /** Fuentes que aparecen en la sección Referencias, por categoría. */
 export const REFERENCES_BY_CATEGORY = {
-  deidades: ['rodriguez2018', 'chapela2021', 'huerta2023', 'lumholtz1900'],
+  deidades: ['rodriguez2018', 'chapela2021', 'huerta2023'],
   fiestas: ['pacheco2016', 'rodriguez2018'],
-  gastronomia: ['quinonez2019', 'chapela2021', 'lumholtz1900'],
+  gastronomia: ['quinonez2019', 'chapela2021', 'rodriguez2018'],
   videos: ['defensamx2022', 'aztecanoticias2025', 'netojr2021']
 };
 
-/** Une citas en el texto con "y" (sin punto y coma): "A (2018), B (2021) y C (1900)". */
+/** Cita en el texto con página (APA 7): "Chapela (2021, p. 10)" o "Chapela (2021, pp. 56, 64)". */
+export function citeWithPages(id, pages = '') {
+  const cita = SOURCES[id]?.cita;
+  if (!cita) return '';
+  if (!pages) return cita;
+  const plural = /[-,]/.test(pages);
+  return cita.replace(/\)$/, `, ${plural ? 'pp.' : 'p.'} ${pages})`);
+}
+
+/** Une citas en el texto con "y" (sin punto y coma): "A (2018), B (2021) y C (2019)". */
 export function joinCitations(ids = []) {
-  const citas = ids.map((id) => SOURCES[id]?.cita).filter(Boolean);
+  const citas = ids
+    .map((item) => (Array.isArray(item) ? citeWithPages(item[0], item[1]) : SOURCES[item]?.cita))
+    .filter(Boolean);
   if (citas.length <= 1) return citas[0] || '';
   return `${citas.slice(0, -1).join(', ')} y ${citas[citas.length - 1]}`;
 }
 
-/** Texto de la etiqueta bajo la foto de una ficha, p. ej. "Fuente: Chapela (2021) y Rodríguez Zariñán (2018)". */
+/** Etiqueta bajo la foto de una ficha, p. ej. "Fuentes: Chapela (2021, p. 6) y Rodríguez Zariñán (2018, p. 45)". */
 export function artworkSourceLabel(artworkId) {
-  const ids = ARTWORK_SOURCES[artworkId] || [];
-  if (!ids.length) return '';
-  return `${ids.length > 1 ? 'Fuentes' : 'Fuente'}: ${joinCitations(ids)}`;
+  const list = ARTWORK_CITATIONS[artworkId] || [];
+  if (!list.length) return '';
+  return `${list.length > 1 ? 'Fuentes' : 'Fuente'}: ${joinCitations(list)}`;
 }
 
 /** Dominio legible de un enlace (para el aviso de salida). */

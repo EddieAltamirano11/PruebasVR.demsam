@@ -21,6 +21,10 @@
 - Texto 3D: usar `Text` de `src/components/wixarika/VRText.jsx` (en el visor fuerza texto negro), no el de drei.
   Evitar caracteres fuera de Latin-1 en texto 3D (p. ej. "•"): troika descarga otra fuente y el texto no aparece.
 - Paneles 3D nuevos (menús, fichas): envolver en `<Suspense>` propio y en `DrawOnTop`.
+- Colocar los elementos de los paneles con la cuadrícula de `src/components/wixarika/panelGrid.js`
+  (pistas fijas y `fr`, como CSS grid), no con coordenadas sueltas: así nada se encima. El botón "Menú" y la X
+  comparten la fila superior de `panelLayout()` y siempre quedan a la misma altura.
+- Citas bajo las fichas con página del PDF (`ARTWORK_CITATIONS`), y solo fuentes desde 2016.
 - El GLB se genera con `node scripts/generate_museo_glb_v16.js` (no editar a mano) y, al regenerarlo, subir
   la versión de caché `?v=` en `src/services/museumModelLoader.js`.
 - No guardar teléfonos ni otros datos personales sensibles en el código.

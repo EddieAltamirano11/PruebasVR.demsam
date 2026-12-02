@@ -103,7 +103,7 @@ describe('Tutorial del visor con íconos', () => {
 });
 
 describe('Referencias APA 7 verificadas', () => {
-  it('cada ficha tiene fuentes existentes y su etiqueta "Fuente: Autor (año)"', async () => {
+  it('cada ficha tiene fuentes existentes y su etiqueta "Fuente: Autor (año, p. X)"', async () => {
     const { SOURCES, ARTWORK_SOURCES, artworkSourceLabel } = await import('./wixarika/referencesData.js');
     const { WIXARIKA_ARTWORKS, WIXARIKA_GASTRONOMY_DISHES } = await import('./wixarika/wixarikaArtworksData.js');
     [...WIXARIKA_ARTWORKS, ...WIXARIKA_GASTRONOMY_DISHES].forEach((a) => {
@@ -111,9 +111,19 @@ describe('Referencias APA 7 verificadas', () => {
       expect(ids && ids.length).toBeGreaterThan(0);
       ids.forEach((id) => expect(SOURCES[id]).toBeDefined());
       const label = artworkSourceLabel(a.id);
-      expect(label).toMatch(/^Fuentes?: .+\((19|20)\d{2}\)$/);
+      expect(label).toMatch(/^Fuentes?: .+\((19|20)\d{2}, pp?\. [\d, -]+\)$/);
       expect(label).not.toMatch(/;/);
     });
+  });
+
+  it('no se usan fuentes anteriores a 2016 (Lumholtz 1900 retirada)', async () => {
+    const { SOURCES, citeWithPages } = await import('./wixarika/referencesData.js');
+    expect(SOURCES.lumholtz1900).toBeUndefined();
+    Object.values(SOURCES).forEach((src) => {
+      expect(Number(src.cita.match(/\((\d{4})\)$/)[1])).toBeGreaterThanOrEqual(2016);
+    });
+    expect(citeWithPages('chapela2021', '10')).toBe('Chapela (2021, p. 10)');
+    expect(citeWithPages('chapela2021', '56, 64')).toBe('Chapela (2021, pp. 56, 64)');
   });
 
   it('las fuentes usan enlaces https, APA sin ";" ni guiones largos y solo caracteres Latin-1', async () => {
