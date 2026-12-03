@@ -4,7 +4,15 @@
 -- Ejecutar una vez en Supabase -> SQL Editor (se puede repetir sin problema).
 -- Columnas reales de public.profiles: id, full_name, email, role, created_at.
 
--- 1. Función del disparador. El rol siempre empieza como 'lector': no se toma de los datos del
+-- 0. Roles permitidos: 'admin' y 'bibliotecario' (los que asigna el administrador) y 'visitor', el
+--    valor por defecto de la columna, sin permisos, con el que empieza toda cuenta nueva.
+--    NOT VALID: no revisa filas viejas (no se modifica ningún dato existente), solo las nuevas.
+alter table public.profiles drop constraint if exists profiles_role_check;
+alter table public.profiles
+  add constraint profiles_role_check check (role in ('admin', 'bibliotecario', 'visitor')) not valid;
+alter table public.profiles alter column role set default 'visitor';
+
+-- 1. Función del disparador. El rol siempre empieza como 'visitor': no se toma de los datos del
 --    registro, porque cualquiera podría registrarse directo contra Supabase pidiendo ser admin.
 --    El administrador asigna el rol después desde la pestaña "Cuentas".
 create or replace function public.handle_new_user()
@@ -19,7 +27,7 @@ begin
     new.id,
     new.email,
     coalesce(nullif(new.raw_user_meta_data ->> 'full_name', ''), split_part(new.email, '@', 1)),
-    'lector'
+    'visitor'
   )
   on conflict (id) do nothing;
   return new;
@@ -36,7 +44,7 @@ insert into public.profiles (id, email, full_name, role)
 select u.id,
        u.email,
        coalesce(nullif(u.raw_user_meta_data ->> 'full_name', ''), split_part(u.email, '@', 1)),
-       'lector'
+       'visitor'
 from auth.users u
 where not exists (select 1 from public.profiles p where p.id = u.id);
 

@@ -38,7 +38,7 @@ export function AccountsView() {
       parts.push(
         res.roleSaved
           ? `Rol: ${roleLabel}.`
-          : `No se pudo guardar el rol "${roleLabel}": la cuenta quedó como lector. Cámbialo en la tabla profiles de Supabase.`
+          : `No se pudo guardar el rol "${roleLabel}": la cuenta quedó como visitante (sin permisos). Cámbialo en la tabla profiles de Supabase.`
       );
       setResult({ type: res.roleSaved ? 'success' : 'error', text: parts.join(' ') });
       setForm({ fullName: '', email: '', password: '', rol: form.rol });

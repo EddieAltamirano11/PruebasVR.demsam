@@ -24,7 +24,7 @@ export function AdminLayout({ activeTab, onSelectTab, children, onSignOut, onLau
       ? 'Administrador'
       : role === 'bibliotecario'
       ? 'Bibliotecario'
-      : 'Lector';
+      : 'Visitante';
 
   const displayName = resolveDisplayName(profile, user);
 

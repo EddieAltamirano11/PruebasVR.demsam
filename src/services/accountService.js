@@ -36,7 +36,7 @@ export function canCreateAccounts(role) {
 
 /**
  * Crea una cuenta. Devuelve { email, rol, roleSaved, needsConfirmation }.
- * - roleSaved: false si la base de datos no permitió guardar el rol (queda como "lector").
+ * - roleSaved: false si la base de datos no permitió guardar el rol (queda como "visitor", sin permisos).
  * - needsConfirmation: true si Supabase envió un correo para confirmar la cuenta.
  */
 export async function createAccount({ fullName, email, password, rol = 'admin' }) {
