@@ -580,7 +580,12 @@ export function MuseumScene({
 
       {/* Experiencia 2D con mouse "tipo juego": clic captura el cursor, el mouse gira la vista y
           los clics se disparan en el punto central (GazeReticle). Cualquier tecla libera el cursor. */}
-      <PointerLockLook enabled={!vrMode} orbitRef={orbitRef} onUserLook={handleUserLook} />
+      <PointerLockLook
+        enabled={!vrMode}
+        orbitRef={orbitRef}
+        onUserLook={handleUserLook}
+        getInteractiveObjects={getInteractiveObjects}
+      />
       <KeepViewerCentered orbitRef={orbitRef} vrMode={vrMode} isWebXRSession={isWebXRSession} />
 
       {/* Gestor Nativo WebXR */}

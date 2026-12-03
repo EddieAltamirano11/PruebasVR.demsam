@@ -5,6 +5,7 @@ import { SoundFX } from '../services/audioService.js';
 import { GazeFuseController, GAZE_FUSE_DEFAULT_DURATION } from '../services/gazeFuseService.js';
 import { isPointerLockedTo } from './PointerLockLook.jsx';
 import { prioritizeOnTopHits } from './DrawOnTop.jsx';
+import { isVisibleInHierarchy } from '../utils/scenePicking.js';
 
 const PHYSICAL_TRIGGER_DEBOUNCE_MS = 260;
 // Punto central: blanco en reposo; en VR crece y se vuelve naranja mientras carga el Gaze Fuse
@@ -30,18 +31,6 @@ function resolveTargetCallback(target) {
     curr = curr.parent;
   }
   return null;
-}
-
-/**
- * Comprueba que un objeto 3D y todos sus ancestros sean visibles.
- */
-function isVisibleInHierarchy(obj) {
-  let curr = obj;
-  while (curr) {
-    if (curr.visible === false) return false;
-    curr = curr.parent;
-  }
-  return true;
 }
 
 /**

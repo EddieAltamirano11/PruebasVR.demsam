@@ -10,7 +10,7 @@ const hasFinePointer = () =>
  * para que el visitante entre a la experiencia sin tener que leer mucho.
  */
 export const TUTORIAL_2D_MOUSE_STEPS = [
-  'Haz clic en la escena para empezar.',
+  'Haz clic en el fondo para empezar a mirar.',
   'Mueve el mouse para mirar.',
   'Haz clic en una imagen para ver su información.',
   'Pulsa cualquier tecla para soltar el mouse.'

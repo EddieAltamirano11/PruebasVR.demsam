@@ -1,6 +1,7 @@
 import { useEffect, useRef } from 'react';
 import { useThree } from '@react-three/fiber';
 import * as THREE from 'three';
+import { pointerHitsInteractiveObject } from '../utils/scenePicking.js';
 
 /**
  * Configuración del control "tipo juego" de la Experiencia 2D con mouse.
@@ -81,14 +82,14 @@ export function rotateLookDirection(dir, movementX, movementY, cfg = POINTER_LOO
 
 /**
  * Experiencia 2D con mouse "como en un juego":
- * - Clic en la escena: se captura el cursor (Pointer Lock) y deja de verse; solo queda el punto central.
+ * - Un clic directo sobre un objeto interactivo lo selecciona. Un clic en el fondo captura el cursor.
  * - Mover el mouse gira la vista en primera persona (la cámara no se desplaza).
  * - Los clics se disparan en el punto central (lo resuelve GazeReticle).
  * - Cualquier tecla (o Esc) libera el cursor para usar los botones de la barra superior.
  * La vista gira moviendo el objetivo de OrbitControls alrededor de la cámara, así que la
  * navegación a salas y el arrastre con el cursor libre siguen funcionando igual.
  */
-export function PointerLockLook({ enabled, orbitRef, onUserLook }) {
+export function PointerLockLook({ enabled, orbitRef, onUserLook, getInteractiveObjects }) {
   const { gl, camera } = useThree();
   const enabledRef = useRef(enabled);
   enabledRef.current = enabled;
@@ -111,8 +112,9 @@ export function PointerLockLook({ enabled, orbitRef, onUserLook }) {
         return;
       }
       if (e.target !== el) return; // clics en botones o ventanas HTML no activan el control
-      armedRef.current = true;
       if (typeof el.requestPointerLock !== 'function') return;
+      if (pointerHitsInteractiveObject(e, el, camera, getInteractiveObjects())) return;
+      armedRef.current = true;
       // Este clic solo captura el cursor: no debe llegar a OrbitControls (empezaría un arrastre
       // cuyo "soltar" se bloquea con el cursor capturado; al liberarlo con una tecla, el arrastre
       // seguía activo y la vista se movía sin hacer clic) ni a los objetos de la escena.
@@ -166,7 +168,7 @@ export function PointerLockLook({ enabled, orbitRef, onUserLook }) {
       window.removeEventListener('keydown', onKeyDown, true);
       document.removeEventListener('pointerlockchange', onLockChange);
     };
-  }, [gl, camera, orbitRef]);
+  }, [gl, camera, orbitRef, getInteractiveObjects]);
 
   // Al entrar a VR (o desactivarse) se libera el cursor
   useEffect(() => {
