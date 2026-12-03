@@ -94,6 +94,8 @@ export const lookupIsbn = async (value, fetchImpl = globalThis.fetch) => {
 
 /** Traduce errores técnicos (Supabase / red) a mensajes claros en español. */
 export const friendlyErrorMessage = (err) => {
+  // Mensaje ya explicado por el servicio (p. ej. qué rol reconoce la base de datos)
+  if (err?.userMessage) return err.userMessage;
   const raw = `${err?.code || ''} ${err?.message || err || ''}`.toLowerCase();
   if (raw.includes('23505') || raw.includes('duplicate')) {
     return 'Ya existe un libro con ese ISBN o código.';

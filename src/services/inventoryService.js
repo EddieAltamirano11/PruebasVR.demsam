@@ -248,6 +248,39 @@ function permissionError() {
   return err;
 }
 
+/**
+ * Cuando la base de datos bloquea un cambio, averigua qué rol le reconoce a la sesión actual para
+ * explicarlo al administrador (el panel puede decir "Administrador" aunque el perfil no exista).
+ */
+export async function explainPermissionError(err) {
+  if (!err || (err.code !== '42501' && !/row-level security|permission/i.test(err.message || ''))) return err;
+  try {
+    const { data: sessionData } = await supabase.auth.getSession();
+    const userId = sessionData?.session?.user?.id;
+    if (!userId) {
+      err.userMessage = 'Tu sesión expiró. Cierra sesión y vuelve a entrar.';
+      return err;
+    }
+    const { data: profile, error: profileError } = await supabase
+      .from('profiles')
+      .select('role')
+      .eq('id', userId)
+      .maybeSingle();
+    const { data: isStaff } = await supabase.rpc('es_personal_biblioteca');
+    if (profileError || !profile) {
+      err.userMessage =
+        'La base de datos no encontró tu perfil en la tabla profiles, por eso no te reconoce como administrador.';
+    } else if (isStaff === false) {
+      err.userMessage = `La base de datos tiene tu rol como "${profile.role ?? 'vacío'}"; para guardar libros debe ser exactamente "admin" o "bibliotecario".`;
+    } else {
+      err.userMessage = `Tu rol es "${profile.role}", pero una regla de la tabla libros bloqueó el cambio. Revisa las reglas (RLS) de libros.`;
+    }
+  } catch {
+    // Sin más detalle: se usa el mensaje general
+  }
+  return err;
+}
+
 function withoutOptional(row) {
   const copy = { ...row };
   OPTIONAL_COLUMNS.forEach((c) => delete copy[c]);
@@ -265,8 +298,8 @@ async function writeRow(row, build) {
     optionalColumnsMissing = true;
     ({ data, error } = await build(withoutOptional(row)));
   }
-  if (error) throw error; // conserva el código (23505, 42501...) para el mensaje amable
-  if (!Array.isArray(data) || data.length === 0) throw permissionError();
+  if (error) throw await explainPermissionError(error); // conserva el código (23505, 42501...)
+  if (!Array.isArray(data) || data.length === 0) throw await explainPermissionError(permissionError());
   return data[0];
 }
 
@@ -366,8 +399,8 @@ export async function updateBookInInventory(id, updatedFields) {
 export async function removeBookFromInventory(id) {
   if (isSupabaseConfigured && isDatabaseId(id)) {
     const { data, error } = await supabase.from('libros').delete().eq('id', id).select('id');
-    if (error) throw error;
-    if (!Array.isArray(data) || data.length === 0) throw permissionError();
+    if (error) throw await explainPermissionError(error);
+    if (!Array.isArray(data) || data.length === 0) throw await explainPermissionError(permissionError());
     await getInventoryBooks();
     return true;
   }
