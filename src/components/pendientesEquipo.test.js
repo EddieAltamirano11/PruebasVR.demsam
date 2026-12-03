@@ -67,7 +67,14 @@ describe('Pendientes del equipo (revisión de la app)', () => {
       'Fuente: Chapela (2021, pp. 10, 29, 46)'
     );
     const lienzo = byName('lienzo_ojo_de_dios_bienvenida');
-    const material = gltf.materials[gltf.meshes[lienzo.mesh].primitives[0].material];
+    const lienzoPrimitiva = gltf.meshes[lienzo.mesh].primitives[0];
+    // Los cuadros gemelos de Bienvenida tienen el mismo espacio interior.
+    const panelGemelo = gltf.meshes[byName('letrero_bienvenida_fondo_cantera').mesh].primitives[0];
+    const marcoInterior = gltf.accessors[panelGemelo.attributes.POSITION];
+    const ilustracion = gltf.accessors[lienzoPrimitiva.attributes.POSITION];
+    expect(ilustracion.min.slice(0, 2)).toEqual(marcoInterior.min.slice(0, 2));
+    expect(ilustracion.max.slice(0, 2)).toEqual(marcoInterior.max.slice(0, 2));
+    const material = gltf.materials[lienzoPrimitiva.material];
     const textura = gltf.textures[material.pbrMetallicRoughness.baseColorTexture.index];
     const vista = gltf.bufferViews[gltf.images[textura.source].bufferView];
     // El bloque binario sigue a la cabecera GLB y al bloque JSON, cada bloque con su cabecera.

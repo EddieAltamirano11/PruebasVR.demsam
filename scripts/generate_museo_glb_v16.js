@@ -572,11 +572,16 @@ const { meshIdx: frameOroMeshIdx } = addGeometryMeshToGltf(
   MAT_MARCO_ORO,
   'mesh_bienvenida_marco_oro'
 );
+// La ficha usa la página cuadrada completa. En el muro, el encuadre empieza al 15,5 %
+// de la página para conservar el rombo y el rostro al llenar todo el ancho del marco.
+const lienzoOjo = new THREE.PlaneGeometry(CANVAS_W, CANVAS_H);
+const uvOjo = lienzoOjo.getAttribute('uv');
+for (let i = 0; i < uvOjo.count; i++) {
+  const yDesdeArriba = 1 - uvOjo.getY(i);
+  uvOjo.setY(i, 0.155 + yDesdeArriba * (CANVAS_H / CANVAS_W));
+}
 const { meshIdx: ojoLienzoMeshIdx } = addGeometryMeshToGltf(
-  new THREE.PlaneGeometry(CANVAS_H * (850 / 1304), CANVAS_H),
-  MAT_OJO_DE_DIOS,
-  'mesh_bienvenida_lienzo_ojo_de_dios',
-  { flipVForGltf: true }
+  lienzoOjo, MAT_OJO_DE_DIOS, 'mesh_bienvenida_lienzo_ojo_de_dios'
 );
 const { meshIdx: panelCanteraMeshIdx } = addGeometryMeshToGltf(
   new THREE.PlaneGeometry(CANVAS_W, CANVAS_H),
@@ -620,12 +625,10 @@ const CUADRO_Y = 2.28; // Cuadro: 1.45m..3.11m (espacio limpio de 1.81m arriba p
   nodes.push({ name: 'ojo_de_dios_marco_madera', mesh: frameMaderaMeshIdx, translation: [0, 0, 0] });
   const oIdx = nodes.length;
   nodes.push({ name: 'ojo_de_dios_marco_oro', mesh: frameOroMeshIdx, translation: [0, 0, 0] });
-  const fondoIdx = nodes.length;
-  nodes.push({ name: 'ojo_de_dios_fondo_cantera', mesh: panelCanteraMeshIdx, translation: [0, 0, 0.031] });
   const cIdx = nodes.length;
-  nodes.push({ name: 'lienzo_ojo_de_dios_bienvenida', mesh: ojoLienzoMeshIdx, translation: [0, 0, 0.033] });
+  nodes.push({ name: 'lienzo_ojo_de_dios_bienvenida', mesh: ojoLienzoMeshIdx, translation: [0, 0, 0.031] });
   const stationIdx = nodes.length;
-  nodes.push({ name: 'cuadro_bienvenida_ojo_de_dios', translation: [0, 0, 0], children: [mIdx, oIdx, fondoIdx, cIdx] });
+  nodes.push({ name: 'cuadro_bienvenida_ojo_de_dios', translation: [0, 0, 0], children: [mIdx, oIdx, cIdx] });
 
   // Logo CECAN apilado centrado arriba del cuadro (world Y = 2.28 + 1.72 = 4.00m -> 3.29m..4.71m)
   const cecanIdx = nodes.length;
