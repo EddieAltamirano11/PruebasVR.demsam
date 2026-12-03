@@ -3,7 +3,7 @@ import { BiblioLogo } from './BiblioLogo.jsx';
 import { UserProfileModal } from './UserProfileModal.jsx';
 import { useAuth } from '../context/AuthContext.jsx';
 import { ExperienceSelector } from './ExperienceSelector.jsx';
-import { canCreateAccounts, resolveRole } from '../services/accountService';
+import { canCreateAccounts, resolveRole, resolveDisplayName } from '../services/accountService';
 import {
   LayoutGrid,
   BookOpen,
@@ -26,10 +26,7 @@ export function AdminLayout({ activeTab, onSelectTab, children, onSignOut, onLau
       ? 'Bibliotecario'
       : 'Lector';
 
-  const displayName =
-    profile?.nombre_completo ||
-    user?.user_metadata?.full_name ||
-    'Administrador';
+  const displayName = resolveDisplayName(profile, user);
 
   // Iniciales para el avatar circular (por defecto "AD" de Administrador como en la maqueta)
   const initials =

@@ -8,14 +8,15 @@ alter table public.libros add column if not exists sinopsis text;
 -- 2. El id lo genera la base de datos (el panel ya no lo manda)
 alter table public.libros alter column id set default gen_random_uuid();
 
--- 3. Funciones de rol (security definer: evitan la recursión de reglas que consultan profiles)
+-- 3. Funciones de rol (security definer: evitan la recursión de reglas que consultan profiles).
+--    Columnas reales de public.profiles: id, full_name, email, role, created_at.
 create or replace function public.es_admin() returns boolean
   language sql stable security definer set search_path = public as
-$$ select exists (select 1 from public.profiles where id = auth.uid() and rol = 'admin') $$;
+$$ select exists (select 1 from public.profiles where id = auth.uid() and role = 'admin') $$;
 
 create or replace function public.es_personal_biblioteca() returns boolean
   language sql stable security definer set search_path = public as
-$$ select exists (select 1 from public.profiles where id = auth.uid() and rol in ('admin', 'bibliotecario')) $$;
+$$ select exists (select 1 from public.profiles where id = auth.uid() and role in ('admin', 'bibliotecario')) $$;
 
 -- 4. Reglas de acceso: cualquiera puede leer (el museo es público); solo administradores y
 --    bibliotecarios con sesión pueden agregar, editar o quitar libros.

@@ -47,8 +47,9 @@ export function UIOverlay({
   const [profileOpen, setProfileOpen] = useState(false);
 
   const { user, profile } = useAuth();
-  const role = profile?.rol || user?.user_metadata?.rol || 'lector';
+  const role = profile?.role || profile?.rol || user?.user_metadata?.rol || 'lector';
   const displayName =
+    profile?.full_name ||
     profile?.nombre_completo ||
     user?.user_metadata?.full_name ||
     user?.email?.split('@')[0] ||

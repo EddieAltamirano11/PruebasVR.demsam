@@ -8,7 +8,7 @@ vi.mock('../context/AuthContext', () => ({
 
 import { LoginView } from './LoginView.jsx';
 import { ExperienceLandingView, INSTITUTION_LOGOS } from './ExperienceLandingView.jsx';
-import { canCreateAccounts, createAccount } from '../services/accountService.js';
+import { canCreateAccounts, createAccount, resolveRole, resolveDisplayName } from '../services/accountService.js';
 import { toDatabaseRow, isDatabaseId } from '../services/inventoryService.js';
 
 globalThis.IS_REACT_ACT_ENVIRONMENT = true;
@@ -57,6 +57,12 @@ describe('Cuentas: solo el administrador las crea', () => {
     expect(canCreateAccounts('admin')).toBe(true);
     expect(canCreateAccounts('bibliotecario')).toBe(false);
     expect(canCreateAccounts('lector')).toBe(false);
+  });
+
+  it('lee el rol y el nombre de las columnas reales de profiles (role y full_name)', () => {
+    expect(resolveRole({ role: 'lector' }, null)).toBe('lector');
+    expect(resolveRole({ role: 'admin' }, null)).toBe('admin');
+    expect(resolveDisplayName({ full_name: 'Ana López' }, null)).toBe('Ana López');
   });
 
   it('sin servicio disponible (pruebas) no intenta crear la cuenta', async () => {

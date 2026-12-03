@@ -19,8 +19,9 @@ export function UserProfileModal({ isOpen, onClose }) {
 
   if (!isOpen || !user) return null;
 
-  const role = profile?.rol || user?.user_metadata?.rol || 'lector';
+  const role = profile?.role || profile?.rol || user?.user_metadata?.rol || 'lector';
   const displayName =
+    profile?.full_name ||
     profile?.nombre_completo ||
     user?.user_metadata?.full_name ||
     user?.email?.split('@')[0] ||

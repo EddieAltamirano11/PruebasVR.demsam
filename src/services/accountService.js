@@ -67,13 +67,14 @@ export async function createAccount({ fullName, email, password, rol = 'admin' }
     throw new Error('Ese correo ya tiene una cuenta.');
   }
 
-  // El disparador de la base de datos crea el perfil como "lector"; con la sesión del administrador
-  // se asigna el rol elegido (si las reglas de la base de datos lo permiten).
+  // El disparador de la base de datos crea el perfil con el rol por defecto; con la sesión del
+  // administrador se asigna el rol elegido (si las reglas de la base de datos lo permiten).
+  // Columnas reales de public.profiles: id, full_name, email, role, created_at.
   let roleSaved = false;
   if (data?.user?.id) {
     const { data: rows, error: roleError } = await supabase
       .from('profiles')
-      .update({ rol, nombre_completo: cleanName })
+      .update({ role: rol, full_name: cleanName })
       .eq('id', data.user.id)
       .select('id');
     roleSaved = !roleError && Array.isArray(rows) && rows.length > 0;
@@ -82,7 +83,12 @@ export async function createAccount({ fullName, email, password, rol = 'admin' }
   return { email: cleanEmail, rol, roleSaved, needsConfirmation: !data?.session };
 }
 
-/** Rol del usuario con sesión (mismo criterio que el encabezado del panel). */
-export function resolveRole(profile, user) {
-  return profile?.rol || user?.user_metadata?.rol || 'admin';
+/** Rol del usuario con sesión (la columna real es `role`; `rol` se conserva por compatibilidad). */
+export function resolveRole(profile, user, fallback = 'admin') {
+  return profile?.role || profile?.rol || user?.user_metadata?.role || user?.user_metadata?.rol || fallback;
+}
+
+/** Nombre para mostrar del usuario con sesión (columna real: `full_name`). */
+export function resolveDisplayName(profile, user, fallback = 'Administrador') {
+  return profile?.full_name || profile?.nombre_completo || user?.user_metadata?.full_name || fallback;
 }
