@@ -37,7 +37,6 @@ import { fileURLToPath } from 'url';
 import * as THREE from 'three';
 import { FontLoader } from 'three/examples/jsm/loaders/FontLoader.js';
 import { TextGeometry } from 'three/examples/jsm/geometries/TextGeometry.js';
-import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -768,185 +767,27 @@ for (const bench of [
 console.log('✓ Bancas bajas de madera oscura instaladas en ambos vanos laterales.');
 
 // ==========================================================================
-// 3.4 BOTONES 3D INTERACTIVOS ESTILO CUADRO DE DEIDAD ("ACERCA DE" y "MENÚ")
+// 3.4 ANCLAS DE LOS BOTONES DE PARED ("REFERENCIAS" y "MENÚ")
 // ==========================================================================
-console.log('\n[3.4] Construyendo botones 3D estilo cuadro de deidad ("ACERCA DE" y "MENÚ") en los vanos...');
-
-const BTN_W = 2.18;
-const BTN_H = 0.62;
-const BTN_D = 0.045;
-const BTN_ORO_W = 2.10;
-const BTN_ORO_H = 0.54;
-const BTN_ORO_D = 0.048;
-const BTN_CANVAS_W = 2.02;
-const BTN_CANVAS_H = 0.46;
-
-const { meshIdx: btnFrameMaderaMeshIdx } = addGeometryMeshToGltf(
-  new THREE.BoxGeometry(BTN_W, BTN_H, BTN_D),
-  MAT_MADERA_OSCURA,
-  'mesh_boton_bienvenida_marco_madera'
-);
-
-const { meshIdx: btnFrameOroMeshIdx } = addGeometryMeshToGltf(
-  new THREE.BoxGeometry(BTN_ORO_W, BTN_ORO_H, BTN_ORO_D),
-  MAT_MARCO_ORO,
-  'mesh_boton_bienvenida_marco_oro'
-);
-
-const { meshIdx: btnPanelCanteraMeshIdx } = addGeometryMeshToGltf(
-  new THREE.PlaneGeometry(BTN_CANVAS_W, BTN_CANVAS_H),
-  MAT_CANTERA,
-  'mesh_boton_bienvenida_panel_cantera'
-);
-
-const btnDiamondGeom = new THREE.BoxGeometry(0.060, 0.060, 0.015);
-btnDiamondGeom.rotateZ(Math.PI / 4);
-const { meshIdx: btnDiamondTurquesaMeshIdx } = addGeometryMeshToGltf(
-  btnDiamondGeom,
-  MAT_TURQUESA,
-  'mesh_boton_bienvenida_rombo_turquesa'
-);
-
-const btnDiamondOroGeom = new THREE.BoxGeometry(0.072, 0.072, 0.012);
-btnDiamondOroGeom.rotateZ(Math.PI / 4);
-const { meshIdx: btnDiamondOroMeshIdx } = addGeometryMeshToGltf(
-  btnDiamondOroGeom,
-  MAT_MARCO_ORO,
-  'mesh_boton_bienvenida_rombo_oro'
-);
-
-// Texto 3D dorado "REFERENCIAS" (antes "ACERCA DE"; el nodo conserva su nombre porque la app lo
-// busca como boton_bienvenida_acerca_de). Escala y material idénticos a las placas de las deidades;
-// si la palabra no cabe en el panel de cantera se reduce proporcionalmente.
-const acercaTextGeom = new TextGeometry('REFERENCIAS', {
-  font,
-  size: 0.165,
-  depth: 0.024,
-  curveSegments: 3,
-  bevelEnabled: false
-});
-acercaTextGeom.computeVertexNormals();
-acercaTextGeom.center();
-acercaTextGeom.computeBoundingBox();
-{
-  const maxTextW = BTN_CANVAS_W * 0.88;
-  const textW = acercaTextGeom.boundingBox.max.x - acercaTextGeom.boundingBox.min.x;
-  if (textW > maxTextW) acercaTextGeom.scale(maxTextW / textW, maxTextW / textW, 1);
-}
-const { meshIdx: acercaTextMeshIdx } = addGeometryMeshToGltf(
-  acercaTextGeom,
-  MAT_TEXTO_ORO_3D,
-  'mesh_texto_boton_acerca_de'
-);
-
-// Texto 3D dorado para "MENÚ" con acento agudo real modelado en 3D sobre la U (resuelve la ausencia de glifo Ú en helvetiker)
-const menuBaseGeom = new TextGeometry('MENU', {
-  font,
-  size: 0.185,
-  depth: 0.024,
-  curveSegments: 3,
-  bevelEnabled: false
-});
-menuBaseGeom.center();
-
-const accentBox = new THREE.BoxGeometry(0.045, 0.018, 0.024).toNonIndexed();
-accentBox.rotateZ(Math.PI / 6);
-accentBox.translate(0.265, 0.130, 0);
-
-const menuTextGeom = mergeGeometries([menuBaseGeom, accentBox]);
-menuTextGeom.computeVertexNormals();
-
-const { meshIdx: menuTextMeshIdx } = addGeometryMeshToGltf(
-  menuTextGeom,
-  MAT_TEXTO_ORO_3D,
-  'mesh_texto_boton_menu'
-);
+// El GLB ya no modela los botones: solo deja dos nodos vacíos (posición y orientación hacia el
+// centro). La app dibuja encima un botón 2D idéntico al resto de botones del museo
+// (WixarikaWallButtons.jsx). Los nombres se conservan porque la app los busca así.
+console.log('\n[3.4] Anclas vacías de los botones de pared ("REFERENCIAS" y "MENÚ")...');
 
 const BTN_Y = 1.02;
 
-// Capas en Z (frente del botón). El marco de oro (BoxGeometry de 0.048) tiene su cara
-// frontal en z = 0.024; antes el panel de cantera también estaba en 0.024 y ambas caras
-// coplanares producían z-fighting (parpadeo / "algo encima" del botón). Cada capa queda
-// ahora separada al menos 4 mm de la anterior.
-const BTN_Z_CANTERA = BTN_ORO_D / 2 + 0.004;     // 0.028 (encima del marco de oro)
-const BTN_Z_ROMBO_ORO = BTN_Z_CANTERA + 0.008;   // caja 0.012 → 0.030..0.042
-const BTN_Z_ROMBO_TURQ = BTN_Z_CANTERA + 0.014;  // caja 0.015 → 0.0345..0.0495
-const BTN_Z_TEXTO = BTN_Z_CANTERA + 0.014;       // texto centrado de 0.024 → 0.030..0.054
-
-// Función auxiliar para agregar los 4 rombos de esquina
-const createCornerDiamonds = (baseName) => {
-  const cornerIndices = [];
-  const cx = BTN_CANVAS_W / 2 - 0.055;
-  const cy = BTN_CANVAS_H / 2 - 0.055;
-  const corners = [
-    [-cx, cy],
-    [cx, cy],
-    [-cx, -cy],
-    [cx, -cy]
-  ];
-  corners.forEach(([corX, corY], i) => {
-    const dOroIdx = nodes.length;
-    nodes.push({ name: `${baseName}_rombo_oro_${i}`, mesh: btnDiamondOroMeshIdx, translation: [corX, corY, BTN_Z_ROMBO_ORO] });
-    const dTurqIdx = nodes.length;
-    nodes.push({ name: `${baseName}_rombo_turq_${i}`, mesh: btnDiamondTurquesaMeshIdx, translation: [corX, corY, BTN_Z_ROMBO_TURQ] });
-    cornerIndices.push(dOroIdx, dTurqIdx);
-  });
-  return cornerIndices;
-};
-
-// 1. Botón "ACERCA DE" en el vano izquierdo (+60°, debajo del mapa de Nayarit)
-{
-  const rad = (60.0 * Math.PI) / 180;
+[
+  ['boton_bienvenida_acerca_de', 60.0],
+  ['boton_bienvenida_menu', 120.0]
+].forEach(([name, deg]) => {
+  const rad = (deg * Math.PI) / 180;
   const x = R_CUADRO * Math.cos(rad);
   const z = R_CUADRO * Math.sin(rad);
-
-  const mIdx = nodes.length;
-  nodes.push({ name: 'boton_acerca_de_marco_madera', mesh: btnFrameMaderaMeshIdx, translation: [0, 0, 0] });
-  const oIdx = nodes.length;
-  nodes.push({ name: 'boton_acerca_de_marco_oro', mesh: btnFrameOroMeshIdx, translation: [0, 0, 0] });
-  const cIdx = nodes.length;
-  nodes.push({ name: 'boton_acerca_de_fondo_cantera', mesh: btnPanelCanteraMeshIdx, translation: [0, 0, BTN_Z_CANTERA] });
-  const tIdx = nodes.length;
-  nodes.push({ name: 'boton_acerca_de_texto_oro', mesh: acercaTextMeshIdx, translation: [0, 0, BTN_Z_TEXTO] });
-  const diamondIndices = createCornerDiamonds('boton_acerca_de');
-
   const rootIdx = nodes.length;
-  nodes.push({
-    name: 'boton_bienvenida_acerca_de',
-    translation: [x, BTN_Y, z],
-    rotation: lookAtOriginQuat(x, BTN_Y, z),
-    children: [mIdx, oIdx, cIdx, tIdx, ...diamondIndices]
-  });
+  nodes.push({ name, translation: [x, BTN_Y, z], rotation: lookAtOriginQuat(x, BTN_Y, z) });
   nodes[0].children.push(rootIdx);
-  console.log(`  ✓ Botón "ACERCA DE" estilo cuadro de deidad (+60°) pos=(${x.toFixed(2)}, ${BTN_Y}, ${z.toFixed(2)})`);
-}
-
-// 2. Botón "MENÚ" en el vano derecho (+120°, debajo de Pamparios/Bienvenidos)
-{
-  const rad = (120.0 * Math.PI) / 180;
-  const x = R_CUADRO * Math.cos(rad);
-  const z = R_CUADRO * Math.sin(rad);
-
-  const mIdx = nodes.length;
-  nodes.push({ name: 'boton_menu_marco_madera', mesh: btnFrameMaderaMeshIdx, translation: [0, 0, 0] });
-  const oIdx = nodes.length;
-  nodes.push({ name: 'boton_menu_marco_oro', mesh: btnFrameOroMeshIdx, translation: [0, 0, 0] });
-  const cIdx = nodes.length;
-  nodes.push({ name: 'boton_menu_fondo_cantera', mesh: btnPanelCanteraMeshIdx, translation: [0, 0, BTN_Z_CANTERA] });
-  const tIdx = nodes.length;
-  nodes.push({ name: 'boton_menu_texto_oro', mesh: menuTextMeshIdx, translation: [0, 0, BTN_Z_TEXTO] });
-  const diamondIndices = createCornerDiamonds('boton_menu');
-
-  const rootIdx = nodes.length;
-  nodes.push({
-    name: 'boton_bienvenida_menu',
-    translation: [x, BTN_Y, z],
-    rotation: lookAtOriginQuat(x, BTN_Y, z),
-    children: [mIdx, oIdx, cIdx, tIdx, ...diamondIndices]
-  });
-  nodes[0].children.push(rootIdx);
-  console.log(`  ✓ Botón "MENÚ" estilo cuadro de deidad (+120°) pos=(${x.toFixed(2)}, ${BTN_Y}, ${z.toFixed(2)})`);
-}
+  console.log(`  ✓ Ancla ${name} (${deg}°) pos=(${x.toFixed(2)}, ${BTN_Y}, ${z.toFixed(2)})`);
+});
 
 // ==========================================================================
 // 3.5 AMBIENTACIÓN DE MESAS: GASTRONOMÍA (media luna) Y FIESTAS (música / objetos sagrados)

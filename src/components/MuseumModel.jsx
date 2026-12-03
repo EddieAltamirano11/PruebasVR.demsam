@@ -9,8 +9,6 @@ import { useMuseumModelUrl } from '../services/museumModelLoader.js';
 
 export function MuseumModel({
   onSelectArtwork,
-  onOpenAbout,
-  onOpenMenu,
   registerMesh,
   unregisterMesh
 }) {
@@ -158,57 +156,8 @@ export function MuseumModel({
       }
     });
 
-    // 3. Mapeo interactivo de los botones GLB de Bienvenida ("ACERCA DE" y "MENÚ")
-    // Construidos directamente en el GLB con marco de madera, bisel de oro, fondo de cantera y texto 3D oro idéntico a las deidades
-    const btnAcercaObj = scene.getObjectByName('boton_bienvenida_acerca_de');
-    if (btnAcercaObj) {
-      const handleAcercaClick = () => {
-        SoundFX.playClick();
-        onOpenAbout?.();
-      };
-      btnAcercaObj.userData = {
-        id: 'btn-glb-wall-about',
-        onClick: handleAcercaClick,
-        onSelect: handleAcercaClick
-      };
-      btnAcercaObj.traverse((child) => {
-        if (child.isMesh) {
-          child.userData = {
-            id: `btn-glb-wall-about-${child.name}`,
-            onClick: handleAcercaClick,
-            onSelect: handleAcercaClick
-          };
-          setOutlineRoot(child, btnAcercaObj);
-          registerMesh?.(child);
-          registered.push(child);
-        }
-      });
-    }
-
-    const btnMenuObj = scene.getObjectByName('boton_bienvenida_menu');
-    if (btnMenuObj) {
-      const handleMenuClick = () => {
-        SoundFX.playClick();
-        onOpenMenu?.();
-      };
-      btnMenuObj.userData = {
-        id: 'btn-glb-wall-menu',
-        onClick: handleMenuClick,
-        onSelect: handleMenuClick
-      };
-      btnMenuObj.traverse((child) => {
-        if (child.isMesh) {
-          child.userData = {
-            id: `btn-glb-wall-menu-${child.name}`,
-            onClick: handleMenuClick,
-            onSelect: handleMenuClick
-          };
-          setOutlineRoot(child, btnMenuObj);
-          registerMesh?.(child);
-          registered.push(child);
-        }
-      });
-    }
+    // 3. Los botones de pared "Referencias" y "Menú" ya no están modelados en el GLB: solo hay
+    //    anclas vacías y WixarikaWallButtons dibuja encima el botón estándar del museo.
 
     // 4. Mapeo de los 4 recuadros en muro y platillos sobre mesas para Gastronomía Tradicional
     const textureLoader = new THREE.TextureLoader();
@@ -342,7 +291,7 @@ export function MuseumModel({
         registered.forEach((mesh) => unregisterMesh(mesh));
       }
     };
-  }, [scene, gl, onSelectArtwork, onOpenAbout, onOpenMenu, registerMesh, unregisterMesh]);
+  }, [scene, gl, onSelectArtwork, registerMesh, unregisterMesh]);
 
   // Manejador de clics directos del puntero/ratón en modo computadora
   // Usa onClick (en lugar de onPointerDown) y filtra arrastres de OrbitControls para

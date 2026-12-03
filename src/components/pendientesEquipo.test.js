@@ -53,12 +53,12 @@ describe('Pendientes del equipo (revisión de la app)', () => {
     });
   });
 
-  it('GLB: el botón del muro dice REFERENCIAS (el nodo conserva su nombre para la app)', () => {
+  it('botones de pared: mismo botón que el resto, con "Referencias" y "Menú"', async () => {
     const gltf = readGltf();
     expect(gltf.nodes.some((n) => n.name === 'boton_bienvenida_acerca_de')).toBe(true);
-    const script = fs.readFileSync(path.resolve(process.cwd(), 'scripts', 'generate_museo_glb_v16.js'), 'utf8');
-    expect(script).toContain("new TextGeometry('REFERENCIAS'");
-    expect(script).not.toContain("new TextGeometry('ACERCA DE'");
+    const { WALL_BUTTONS } = await import('./wixarika/WixarikaWallButtons.jsx');
+    expect(WALL_BUTTONS.map((b) => b.label)).toEqual(['Referencias', 'Menú']);
+    WALL_BUTTONS.forEach((b) => expect(gltf.nodes.some((n) => n.name === b.anchor)).toBe(true));
   });
 });
 

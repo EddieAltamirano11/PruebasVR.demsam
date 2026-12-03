@@ -17,6 +17,7 @@ export function WixarikaVRButton({
   sublabel,
   icon,
   iconName,
+  iconSize,
   position = [0, 0, 0],
   rotation = [0, 0, 0],
   width = 1.3,
@@ -169,7 +170,7 @@ export function WixarikaVRButton({
       {iconName ? (
         <LucideVRIcon
           name={iconName}
-          size={label ? Math.min(height * 0.54, 0.14) : Math.min(height * 0.65, width * 0.65)}
+          size={iconSize ?? (label ? Math.min(height * 0.54, 0.14) : Math.min(height * 0.65, width * 0.65))}
           color={currentTextColor}
           position={[label ? -width / 2 + Math.max(0.12, width * 0.12) : 0, sublabel ? 0.015 : 0, 0.004]}
           strokeWidth={2.4}

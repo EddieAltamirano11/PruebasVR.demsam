@@ -452,50 +452,17 @@ describe('Wixárika VR Design System - Contrast & Angular Ergonomics', () => {
       expect(menuRotY).toBeCloseTo(2.618, 2); // +150°
     });
 
-    it('embeds 3D wall buttons "ACERCA DE" and "MENÚ" in museo_wixarika_v16.glb matching deity plaque materials', () => {
-      const glbPath = path.resolve(process.cwd(), 'public', 'museo_wixarika_v16.glb');
-      expect(fs.existsSync(glbPath)).toBe(true);
-
-      const buf = fs.readFileSync(glbPath);
-      const jsonLen = buf.readUInt32LE(12);
-      const gltf = JSON.parse(buf.toString('utf8', 20, 20 + jsonLen));
-
-      const acercaNode = gltf.nodes.find((n) => n.name === 'boton_bienvenida_acerca_de');
-      const menuNode = gltf.nodes.find((n) => n.name === 'boton_bienvenida_menu');
-
-      expect(acercaNode).toBeDefined();
-      expect(menuNode).toBeDefined();
-
-      // Verificar que ambos botones tienen los 12 elementos de estructura idénticos a los cuadros de deidades
-      const expectedParts = ['marco_madera', 'marco_oro', 'fondo_cantera', 'texto_oro'];
-      expectedParts.forEach((part) => {
-        expect(acercaNode.children.some((ci) => gltf.nodes[ci].name.includes(part))).toBe(true);
-        expect(menuNode.children.some((ci) => gltf.nodes[ci].name.includes(part))).toBe(true);
-      });
-
-      // Verificar que el texto 3D utiliza el material de texto dorado mat_texto_oro_3d.021 de las deidades
-      const acercaTextNode = gltf.nodes.find((n) => n.name === 'boton_acerca_de_texto_oro');
-      expect(acercaTextNode).toBeDefined();
-      const mesh = gltf.meshes[acercaTextNode.mesh];
-      const mat = gltf.materials[mesh.primitives[0].material];
-      expect(mat.name).toBe('mat_texto_oro_3d.021');
-      expect(mat.pbrMetallicRoughness.metallicFactor).toBeCloseTo(0.5, 2);
-    });
-
-    it('separa en Z las capas de los botones del muro para evitar z-fighting (cantera por delante del marco de oro)', () => {
+    it('el GLB deja vacías las anclas de los botones de pared (la app dibuja el botón 2D encima)', () => {
       const buf = fs.readFileSync(path.resolve(process.cwd(), 'public', 'museo_wixarika_v16.glb'));
       const gltf = JSON.parse(buf.toString('utf8', 20, 20 + buf.readUInt32LE(12)));
-      const byName = (n) => gltf.nodes.find((node) => node.name === n);
-
-      for (const prefix of ['boton_acerca_de', 'boton_menu']) {
-        const oro = byName(`${prefix}_marco_oro`);
-        const oroAcc = gltf.accessors[gltf.meshes[oro.mesh].primitives[0].attributes.POSITION];
-        const oroFrontZ = oroAcc.max[2];
-        const canteraZ = byName(`${prefix}_fondo_cantera`).translation[2];
-        const textoZ = byName(`${prefix}_texto_oro`).translation[2];
-        expect(canteraZ - oroFrontZ).toBeGreaterThanOrEqual(0.003);
-        expect(textoZ).toBeGreaterThan(canteraZ);
-      }
+      ['boton_bienvenida_acerca_de', 'boton_bienvenida_menu'].forEach((name) => {
+        const node = gltf.nodes.find((n) => n.name === name);
+        expect(node).toBeDefined();
+        expect(node.mesh).toBeUndefined();
+        expect(node.children || []).toHaveLength(0);
+        expect(node.translation[1]).toBeCloseTo(1.02, 2);
+      });
+      expect(gltf.nodes.some((n) => /^boton_(acerca_de|menu)_/.test(n.name))).toBe(false);
     });
 
     it('los paneles de fondo café bajito inician al ras del zoclo de madera sin encimarse', () => {
@@ -557,33 +524,6 @@ describe('Wixárika VR Design System - Contrast & Angular Ergonomics', () => {
       deidades.forEach((d) => {
         (d.children || []).forEach((ci) => expect(gltf.nodes[ci].name.startsWith('utileria_')).toBe(false));
       });
-    });
-
-    it('enlarges 3D wall buttons to match deity plaque scale (2.18m x 0.62m) and models acute accent on MENÚ', () => {
-      const glbPath = path.resolve(process.cwd(), 'public', 'museo_wixarika_v16.glb');
-      const buf = fs.readFileSync(glbPath);
-      const jsonLen = buf.readUInt32LE(12);
-      const gltf = JSON.parse(buf.toString('utf8', 20, 20 + jsonLen));
-
-      const acercaTextNode = gltf.nodes.find((n) => n.name === 'boton_acerca_de_texto_oro');
-      const menuTextNode = gltf.nodes.find((n) => n.name === 'boton_menu_texto_oro');
-
-      // Obtener bounding box del texto
-      const getBounds = (meshIdx) => {
-        const prim = gltf.meshes[meshIdx].primitives[0];
-        const acc = gltf.accessors[prim.attributes.POSITION];
-        return { width: acc.max[0] - acc.min[0], height: acc.max[1] - acc.min[1] };
-      };
-
-      const acercaBounds = getBounds(acercaTextNode.mesh);
-      const menuBounds = getBounds(menuTextNode.mesh);
-
-      // El texto debe ser de escala grande (>1.20m para acerca de y >0.60m para menú)
-      expect(acercaBounds.width).toBeGreaterThan(1.20);
-      expect(menuBounds.width).toBeGreaterThan(0.60);
-
-      // El menú debe incluir la tilde modelada en 3D (altura > 0.20m con el acento)
-      expect(menuBounds.height).toBeGreaterThan(0.20);
     });
 
     it('las referencias de cada categoría vienen de fuentes verificadas (APA 7, enlace y portada)', () => {

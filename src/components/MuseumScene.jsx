@@ -2,6 +2,7 @@ import React, { useRef, useState, useCallback, useEffect, Suspense } from 'react
 import { Canvas, useFrame, useThree, events as createPointerEvents } from '@react-three/fiber';
 import { OrbitControls, PerspectiveCamera } from '@react-three/drei';
 import * as THREE from 'three';
+import { WixarikaWallButtons } from './wixarika/WixarikaWallButtons.jsx';
 import { MuseumModel } from './MuseumModel.jsx';
 import { WebXRManager } from './WebXRManager.jsx';
 import { VRDeviceOrientation } from './VRDeviceOrientation.jsx';
@@ -83,7 +84,8 @@ function StaticMuseum({
   onOpenAbout,
   onOpenMenu,
   registerMesh,
-  unregisterMesh
+  unregisterMesh,
+  hoveredId
 }) {
   return (
     <group position={[0, 0, 0]} rotation={[0, 0, 0]}>
@@ -97,10 +99,19 @@ function StaticMuseum({
       <Suspense fallback={null}>
         <MuseumModel
           onSelectArtwork={onSelectArtwork}
+          registerMesh={registerMesh}
+          unregisterMesh={unregisterMesh}
+        />
+      </Suspense>
+
+      {/* Botones de pared "Referencias" y "Menú": el mismo botón que el resto de menús, sobre las anclas del GLB */}
+      <Suspense fallback={null}>
+        <WixarikaWallButtons
           onOpenAbout={onOpenAbout}
           onOpenMenu={onOpenMenu}
           registerMesh={registerMesh}
           unregisterMesh={unregisterMesh}
+          hoveredId={hoveredId}
         />
       </Suspense>
     </group>
@@ -470,13 +481,14 @@ export function MuseumScene({
       <pointLight position={[0, 4.5, 0]} intensity={1.0} distance={16} color="#ffe8cc" />
       <hemisphereLight skyColor="#ffffff" groundColor="#332a26" intensity={0.7} />
 
-      {/* Pabellón Ceremonial Estático (el museo nunca gira, botones de pared Acerca de y Menú integrados en el GLB) */}
+      {/* Pabellón Ceremonial Estático (el museo nunca gira, botones de pared Referencias y Menú sobre anclas del GLB) */}
       <StaticMuseum
         onSelectArtwork={handleSelectArtwork}
         onOpenAbout={handleOpenAbout}
         onOpenMenu={handleOpenMenu}
         registerMesh={registerMesh}
         unregisterMesh={unregisterMesh}
+        hoveredId={hoveredId}
       />
 
       {/* Menú Principal Flotante ÚNICO del Museo (anclado en Bienvenida +Z) */}
