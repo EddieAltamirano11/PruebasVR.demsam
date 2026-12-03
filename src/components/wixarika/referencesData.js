@@ -87,8 +87,8 @@ export const ARTWORK_CITATIONS = {
   gastro_tamales: [['quinonez2019', '19']],
   gastro_atole: [['quinonez2019', '19'], ['chapela2021', '19'], ['rodriguez2018', '119']],
   gastro_maiz_tostado: [['quinonez2019', '19']],
-  // Texto: Chapela (pp. 29 y 46). Foto: cuadro del video de Azteca Noticias en el minuto 0:29
-  bienvenida_ojo_de_dios: [['chapela2021', '29, 46'], ['aztecanoticias2025', '0:29']]
+  // Texto: Chapela (pp. 29 y 46). Ilustración: Chapela (p. 10)
+  bienvenida_ojo_de_dios: [['chapela2021', '10, 29, 46']]
 };
 
 /** Solo los identificadores de las fuentes de cada ficha. */
