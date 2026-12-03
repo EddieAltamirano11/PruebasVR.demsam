@@ -7,10 +7,8 @@ import { VIDEO_UNAVAILABLE_MSG } from './wixarika/WixarikaVRVideoPlayer.jsx';
 import { VR_TEXT_COLOR } from './wixarika/VRText.jsx';
 import { HOVER_BLUE } from './wixarika/ButtonShadow.jsx';
 
-const readGltf = () => {
-  const buf = fs.readFileSync(path.resolve(process.cwd(), 'public', 'museo_wixarika_v16.glb'));
-  return JSON.parse(buf.toString('utf8', 20, 20 + buf.readUInt32LE(12)));
-};
+const readGlb = () => fs.readFileSync(path.resolve('public', 'museo_wixarika_v16.glb'));
+const readGltf = (buf = readGlb()) => JSON.parse(buf.toString('utf8', 20, 20 + buf.readUInt32LE(12)));
 
 describe('Pendientes del equipo (revisión de la app)', () => {
   it('tutoriales mínimos: pocas frases y cortas, para entrar sin leer mucho', () => {
@@ -53,8 +51,9 @@ describe('Pendientes del equipo (revisión de la app)', () => {
     });
   });
 
-  it('Bienvenida: el ojo de Dios reemplaza al mapa, es clickeable y cita su texto y su foto', async () => {
-    const gltf = readGltf();
+  it('Bienvenida: el ojo de Dios abre su ficha, muestra la ilustración de Chapela y cita sus páginas', async () => {
+    const glb = readGlb();
+    const gltf = readGltf(glb);
     const byName = (n) => gltf.nodes.find((node) => node.name === n);
     expect(gltf.nodes.some((n) => /mapa_nayarit/.test(n.name))).toBe(false);
     const station = byName('cuadro_bienvenida_ojo_de_dios');
@@ -65,9 +64,16 @@ describe('Pendientes del equipo (revisión de la app)', () => {
     const { artworkSourceLabel } = await import('./wixarika/referencesData.js');
     expect(WIXARIKA_WELCOME_PIECES.map((p) => p.stationName)).toEqual(['cuadro_bienvenida_ojo_de_dios']);
     expect(artworkSourceLabel('bienvenida_ojo_de_dios')).toBe(
-      'Fuentes: Chapela (2021, pp. 29, 46) y Azteca Noticias (2025, 0:29)'
+      'Fuente: Chapela (2021, pp. 10, 29, 46)'
     );
-    expect(fs.existsSync(path.resolve(process.cwd(), 'public', 'texturas', 'ojo_de_dios_bienvenida.jpg'))).toBe(true);
+    const lienzo = byName('lienzo_ojo_de_dios_bienvenida');
+    const material = gltf.materials[gltf.meshes[lienzo.mesh].primitives[0].material];
+    const textura = gltf.textures[material.pbrMetallicRoughness.baseColorTexture.index];
+    const vista = gltf.bufferViews[gltf.images[textura.source].bufferView];
+    // El bloque binario sigue a la cabecera GLB y al bloque JSON, cada bloque con su cabecera.
+    const inicio = 12 + 8 + glb.readUInt32LE(12) + 8 + vista.byteOffset;
+    const imagen = fs.readFileSync(path.resolve('public', 'texturas', 'ojo_de_dios_bienvenida.jpg'));
+    expect(glb.subarray(inicio, inicio + vista.byteLength).equals(imagen)).toBe(true);
   });
 
   it('botones de pared: mismo botón que el resto, con "Referencias" y "Menú"', async () => {

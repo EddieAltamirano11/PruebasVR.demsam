@@ -20,10 +20,9 @@
  *
  * 3. Vano Izquierdo (+60°, izquierda desde el centro mirando a +Z):
  *   • Logo oficial del CECAN Nayarit en la parte superior del muro.
- *   • Cuadro enmarcado en madera oscura y oro con la foto de un ojo de Dios (tsik+ri)
- *     (public/texturas/ojo_de_dios_bienvenida.jpg, cuadro del video de Azteca Noticias, 2025, 0:29);
- *     en la app abre su ficha como los demás cuadros.
- *     y banca baja de madera oscura junto al zoclo (sin placa dorada inferior).
+ *   • Cuadro enmarcado en madera oscura y oro con la ilustración del ojo de Dios (tsikuri)
+ *     de Chapela (2021, p. 10). En la app abre su ficha como los demás cuadros.
+ *   • Banca baja de madera oscura junto al zoclo (sin placa dorada inferior).
  *
  * 4. Vano Derecho (+120°, derecha desde el centro mirando a +Z):
  *   • Logo mejorado sin fondo de la Biblioteca Pública Central Estatal Solón Argüello arriba.
@@ -574,7 +573,7 @@ const { meshIdx: frameOroMeshIdx } = addGeometryMeshToGltf(
   'mesh_bienvenida_marco_oro'
 );
 const { meshIdx: ojoLienzoMeshIdx } = addGeometryMeshToGltf(
-  new THREE.PlaneGeometry(CANVAS_W, CANVAS_H),
+  new THREE.PlaneGeometry(CANVAS_H * (850 / 1304), CANVAS_H),
   MAT_OJO_DE_DIOS,
   'mesh_bienvenida_lienzo_ojo_de_dios',
   { flipVForGltf: true }
@@ -621,10 +620,12 @@ const CUADRO_Y = 2.28; // Cuadro: 1.45m..3.11m (espacio limpio de 1.81m arriba p
   nodes.push({ name: 'ojo_de_dios_marco_madera', mesh: frameMaderaMeshIdx, translation: [0, 0, 0] });
   const oIdx = nodes.length;
   nodes.push({ name: 'ojo_de_dios_marco_oro', mesh: frameOroMeshIdx, translation: [0, 0, 0] });
+  const fondoIdx = nodes.length;
+  nodes.push({ name: 'ojo_de_dios_fondo_cantera', mesh: panelCanteraMeshIdx, translation: [0, 0, 0.031] });
   const cIdx = nodes.length;
-  nodes.push({ name: 'lienzo_ojo_de_dios_bienvenida', mesh: ojoLienzoMeshIdx, translation: [0, 0, 0.031] });
+  nodes.push({ name: 'lienzo_ojo_de_dios_bienvenida', mesh: ojoLienzoMeshIdx, translation: [0, 0, 0.033] });
   const stationIdx = nodes.length;
-  nodes.push({ name: 'cuadro_bienvenida_ojo_de_dios', translation: [0, 0, 0], children: [mIdx, oIdx, cIdx] });
+  nodes.push({ name: 'cuadro_bienvenida_ojo_de_dios', translation: [0, 0, 0], children: [mIdx, oIdx, fondoIdx, cIdx] });
 
   // Logo CECAN apilado centrado arriba del cuadro (world Y = 2.28 + 1.72 = 4.00m -> 3.29m..4.71m)
   const cecanIdx = nodes.length;

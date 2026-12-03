@@ -9,7 +9,7 @@ import { ARTWORK_SOURCES } from './referencesData.js';
 
 /**
  * Piezas de la sala de Bienvenida que también abren su ficha (fuera de los 9 cuadros sagrados).
- * La foto es un cuadro del video de Azteca Noticias (2025, 0:29), una de las referencias del museo.
+ * La ilustración del ojo de Dios procede de Chapela (2021, p. 10).
  */
 export const WIXARIKA_WELCOME_PIECES = [
   {
