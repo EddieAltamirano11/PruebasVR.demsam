@@ -45,6 +45,9 @@ export function BooksManagementView() {
   const [deletingBook, setDeletingBook] = useState(null);
   const [feedbackMsg, setFeedbackMsg] = useState(null);
   const [isbnError, setIsbnError] = useState('');
+  // Error al guardar, mostrado dentro del modal (el aviso general queda detrás de la capa del modal)
+  const [formError, setFormError] = useState('');
+  const [saving, setSaving] = useState(false);
   const [isbnLookupState, setIsbnLookupState] = useState('idle'); // 'idle' | 'loading' | 'found' | 'notfound'
 
   // Form State
@@ -121,6 +124,7 @@ export function BooksManagementView() {
     });
     setIsbnError('');
     setIsbnLookupState('idle');
+    setFormError('');
     setIsModalOpen(true);
   };
 
@@ -171,13 +175,19 @@ export function BooksManagementView() {
     });
     setIsbnError('');
     setIsbnLookupState('idle');
+    setFormError('');
     setIsModalOpen(true);
   };
 
   // Guardar (Crear o Editar)
   const handleSubmitForm = async (e) => {
     e.preventDefault();
-    if (!formData.titulo.trim() || !formData.autor.trim()) return;
+    if (saving) return;
+    setFormError('');
+    if (!formData.titulo.trim() || !formData.autor.trim()) {
+      setFormError('Escribe el título y el autor.');
+      return;
+    }
 
     const isbnCheck = validateIsbn(formData.isbn);
     if (!isbnCheck.valid) {
@@ -185,6 +195,7 @@ export function BooksManagementView() {
       return;
     }
 
+    setSaving(true);
     try {
       const selectedCultObj = cultures.find((c) => c.id === formData.cultura_id);
       const payload = {
@@ -207,7 +218,10 @@ export function BooksManagementView() {
       setIsModalOpen(false);
       loadAll();
     } catch (err) {
-      showFeedback('No se pudo guardar el libro. ' + friendlyErrorMessage(err), 'error');
+      console.error('Error guardando libro:', err);
+      setFormError('No se pudo guardar el libro. ' + friendlyErrorMessage(err));
+    } finally {
+      setSaving(false);
     }
   };
 
@@ -287,10 +301,11 @@ export function BooksManagementView() {
 
   return (
     <div className="space-y-5 animate-fadeIn pb-8">
-      {/* Notificación flotante */}
+      {/* Notificación flotante (fija arriba, encima de los modales) */}
       {feedbackMsg && (
         <div
-          className={`flex items-center gap-3 p-4 rounded-xl shadow-lg border transition-all ${
+          role={feedbackMsg.type === 'error' ? 'alert' : 'status'}
+          className={`fixed top-4 left-1/2 -translate-x-1/2 z-[70] w-[min(92vw,36rem)] flex items-center gap-3 p-4 rounded-xl shadow-2xl border transition-all ${
             feedbackMsg.type === 'error'
               ? 'bg-rose-50 border-rose-200 text-rose-800'
               : feedbackMsg.type === 'info'
@@ -820,6 +835,13 @@ export function BooksManagementView() {
                 </label>
               </div>
 
+              {formError && (
+                <div role="alert" className="flex items-start gap-2 p-3 rounded-xl border border-rose-200 bg-rose-50 text-rose-800 text-sm font-semibold">
+                  <AlertCircle size={18} className="shrink-0 mt-0.5 text-rose-600" />
+                  <span>{formError}</span>
+                </div>
+              )}
+
               <div className="flex items-center justify-end gap-2 pt-3">
                 <button
                   type="button"
@@ -830,9 +852,10 @@ export function BooksManagementView() {
                 </button>
                 <button
                   type="submit"
-                  className="px-5 py-2 font-bold text-[#0B1A30] bg-[#E5A00D] hover:bg-amber-400 rounded-xl shadow-md transition-all cursor-pointer"
+                  disabled={saving}
+                  className="px-5 py-2 font-bold text-[#0B1A30] bg-[#E5A00D] hover:bg-amber-400 rounded-xl shadow-md transition-all cursor-pointer disabled:opacity-60 disabled:cursor-wait"
                 >
-                  {editingBook ? 'Guardar Cambios' : 'Agregar al Inventario'}
+                  {saving ? 'Guardando…' : editingBook ? 'Guardar Cambios' : 'Agregar al Inventario'}
                 </button>
               </div>
             </form>

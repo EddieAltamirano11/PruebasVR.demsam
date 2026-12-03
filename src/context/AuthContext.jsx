@@ -29,12 +29,19 @@ export const AuthProvider = ({ children }) => {
     getInitialSession();
 
     // 2. Escuchar cambios de autenticación
+    // Importante: el callback no debe esperar (await) otras llamadas a Supabase. supabase-js lo
+    // ejecuta mientras tiene tomado su candado de sesión; si dentro se hace una consulta, las
+    // siguientes (p. ej. guardar un libro) se quedan esperando para siempre. El perfil se pide
+    // después, fuera del callback.
     const { data: { subscription } } = supabase.auth.onAuthStateChange(
-      async (event, session) => {
+      (event, session) => {
         setSession(session);
         setUser(session?.user ?? null);
         if (session?.user) {
-          await fetchProfile(session.user.id);
+          const userId = session.user.id;
+          setTimeout(() => {
+            fetchProfile(userId);
+          }, 0);
         } else {
           setProfile(null);
         }
