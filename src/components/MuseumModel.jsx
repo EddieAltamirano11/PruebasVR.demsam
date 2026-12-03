@@ -3,7 +3,7 @@ import { useGLTF } from '@react-three/drei';
 import { useThree } from '@react-three/fiber';
 import * as THREE from 'three';
 import { SoundFX } from '../services/audioService.js';
-import { WIXARIKA_ARTWORKS, WIXARIKA_GASTRONOMY_DISHES } from './wixarika/wixarikaArtworksData.js';
+import { WIXARIKA_ARTWORKS, WIXARIKA_GASTRONOMY_DISHES, WIXARIKA_WELCOME_PIECES } from './wixarika/wixarikaArtworksData.js';
 import { setOutlineRoot } from './HoverOutline.jsx';
 import { useMuseumModelUrl } from '../services/museumModelLoader.js';
 
@@ -59,8 +59,9 @@ export function MuseumModel({
       }
     });
 
-    // 2. Mapeo exacto 1 a 1 de los 9 cuadros sagrados (6 Deidades y 3 Fiestas)
-    WIXARIKA_ARTWORKS.forEach((art) => {
+    // 2. Mapeo exacto 1 a 1 de los 9 cuadros sagrados (6 Deidades y 3 Fiestas) y de las piezas de
+    //    Bienvenida que también abren ficha (ojo de Dios)
+    [...WIXARIKA_ARTWORKS, ...WIXARIKA_WELCOME_PIECES].forEach((art) => {
       const stationObj = scene.getObjectByName(art.stationName);
       const canvasObj = scene.getObjectByName(art.canvasNodeName);
 

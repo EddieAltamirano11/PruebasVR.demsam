@@ -12,7 +12,7 @@
 import { startMuseumModelDownload } from './museumModelLoader.js';
 import { fetchRecommendedBooks } from './bookService.js';
 import { resolveVideoSource } from './videoService.js';
-import { WIXARIKA_ARTWORKS, WIXARIKA_GASTRONOMY_DISHES } from '../components/wixarika/wixarikaArtworksData.js';
+import { WIXARIKA_ARTWORKS, WIXARIKA_GASTRONOMY_DISHES, WIXARIKA_WELCOME_PIECES } from '../components/wixarika/wixarikaArtworksData.js';
 import { DEFAULT_WIXARIKA_VIDEOS } from '../components/wixarika/WixarikaVRVideoPanel.jsx';
 import { DEFAULT_WIXARIKA_BOOKS } from '../components/wixarika/WixarikaVRBookPanel.jsx';
 import { WIXARIKA_REFERENCES, getReferenceImage } from '../components/wixarika/WixarikaWelcomeDashboard.jsx';
@@ -37,6 +37,7 @@ export function collectImageUrls(extraBooks = []) {
   const urls = [
     ...WIXARIKA_GASTRONOMY_DISHES.map((d) => d.image),
     ...WIXARIKA_ARTWORKS.map((a) => a.image),
+    ...WIXARIKA_WELCOME_PIECES.map((a) => a.image),
     ...refs.map((r) => getReferenceImage(r)),
     ...DEFAULT_WIXARIKA_VIDEOS.map((v) => v.poster),
     ...DEFAULT_WIXARIKA_BOOKS.map((b) => b.portadaUrl),

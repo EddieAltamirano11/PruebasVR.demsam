@@ -20,8 +20,9 @@
  *
  * 3. Vano Izquierdo (+60°, izquierda desde el centro mirando a +Z):
  *   • Logo oficial del CECAN Nayarit en la parte superior del muro.
- *   • Cuadro enmarcado en madera oscura y oro con el mapa ilustrado de Nayarit
- *     (public/texturas/mapa_nayarit_bienvenida.jpg, únicamente con el texto "NAYARIT")
+ *   • Cuadro enmarcado en madera oscura y oro con la foto de un ojo de Dios (tsik+ri)
+ *     (public/texturas/ojo_de_dios_bienvenida.jpg, cuadro del video de Azteca Noticias, 2025, 0:29);
+ *     en la app abre su ficha como los demás cuadros.
  *     y banca baja de madera oscura junto al zoclo (sin placa dorada inferior).
  *
  * 4. Vano Derecho (+120°, derecha desde el centro mirando a +Z):
@@ -44,12 +45,12 @@ const rootDir = path.resolve(__dirname, '..');
 
 const inputPath = path.resolve(rootDir, 'public', 'museo_wixarika_v15.glb');
 const outputPath = path.resolve(rootDir, 'public', 'museo_wixarika_v16.glb');
-const mapTexturePath = path.resolve(rootDir, 'public', 'texturas', 'mapa_nayarit_bienvenida.jpg');
+const ojoDeDiosTexturePath = path.resolve(rootDir, 'public', 'texturas', 'ojo_de_dios_bienvenida.jpg');
 const ittLogoPath = path.resolve(rootDir, 'public', 'texturas', 'logo_itt_bienvenida.png');
 const cecanLogoPath = path.resolve(rootDir, 'public', 'texturas', 'logo_cecan_bienvenida.png');
 const solonLogoPath = path.resolve(rootDir, 'public', 'texturas', 'logo_solon_arguello_bienvenida.png');
 
-for (const reqPath of [inputPath, mapTexturePath, ittLogoPath, cecanLogoPath, solonLogoPath]) {
+for (const reqPath of [inputPath, ojoDeDiosTexturePath, ittLogoPath, cecanLogoPath, solonLogoPath]) {
   if (!fs.existsSync(reqPath)) {
     console.error(`Error: No se encontró el archivo requerido en ${reqPath}`);
     process.exit(1);
@@ -525,14 +526,14 @@ console.log('✓ Portal Ceremonial y Logo ITT (1.12m × 1.12m) instalados en +90
 // ==========================================================================
 // PARTE 3: CUADROS LATERALES, LOGOS CECAN / SOLÓN ARGÜELLO Y BANCAS
 // ==========================================================================
-console.log('\n[3] Construyendo Mapa Nayarit + CECAN (+60°), Pamparios/Bienvenidos + Solón Argüello (+120°) y bancas...');
+console.log('\n[3] Construyendo Ojo de Dios + CECAN (+60°), Pamparios/Bienvenidos + Solón Argüello (+120°) y bancas...');
 
-// Inyectar texturas del mapa de Nayarit y de los logos institucionales (CECAN y Solón Argüello sin fondo)
-const { matIdx: MAT_MAPA_NAYARIT } = embedImageMaterial(
-  mapTexturePath,
+// Inyectar texturas del ojo de Dios y de los logos institucionales (CECAN y Solón Argüello sin fondo)
+const { matIdx: MAT_OJO_DE_DIOS } = embedImageMaterial(
+  ojoDeDiosTexturePath,
   'image/jpeg',
-  'tex_mapa_nayarit_bienvenida',
-  'mat_mapa_nayarit_bienvenida'
+  'tex_ojo_de_dios_bienvenida',
+  'mat_ojo_de_dios_bienvenida'
 );
 const { matIdx: MAT_LOGO_CECAN } = embedImageMaterial(
   cecanLogoPath,
@@ -572,10 +573,10 @@ const { meshIdx: frameOroMeshIdx } = addGeometryMeshToGltf(
   MAT_MARCO_ORO,
   'mesh_bienvenida_marco_oro'
 );
-const { meshIdx: mapaLienzoMeshIdx } = addGeometryMeshToGltf(
+const { meshIdx: ojoLienzoMeshIdx } = addGeometryMeshToGltf(
   new THREE.PlaneGeometry(CANVAS_W, CANVAS_H),
-  MAT_MAPA_NAYARIT,
-  'mesh_bienvenida_lienzo_mapa_nayarit',
+  MAT_OJO_DE_DIOS,
+  'mesh_bienvenida_lienzo_ojo_de_dios',
   { flipVForGltf: true }
 );
 const { meshIdx: panelCanteraMeshIdx } = addGeometryMeshToGltf(
@@ -585,7 +586,7 @@ const { meshIdx: panelCanteraMeshIdx } = addGeometryMeshToGltf(
 );
 
 // Mallas de logos institucionales respetando sus proporciones exactas
-// CECAN vertical apilado: 1024×995 (ratio 1.0291) -> 1.461m × 1.42m (gran legibilidad sobre el mapa)
+// CECAN vertical apilado: 1024×995 (ratio 1.0291) -> 1.461m × 1.42m (gran legibilidad sobre el cuadro)
 const CECAN_H = 1.42;
 const CECAN_W = CECAN_H * (1024 / 995);
 const { meshIdx: logoCecanMeshIdx } = addGeometryMeshToGltf(
@@ -608,18 +609,22 @@ const { meshIdx: logoSolonMeshIdx } = addGeometryMeshToGltf(
 const R_CUADRO = 7.74;
 const CUADRO_Y = 2.28; // Cuadro: 1.45m..3.11m (espacio limpio de 1.81m arriba para logos bajo cenefa 4.925m)
 
-// 3.1 VANO IZQUIERDO (+60° -> +X, +Z): Cuadro Mapa de Nayarit + Logo CECAN arriba (sin placa dorada inferior)
+// 3.1 VANO IZQUIERDO (+60° -> +X, +Z): Cuadro del Ojo de Dios + Logo CECAN arriba
+//     El cuadro (estación clickeable) y el logo son hermanos bajo un mismo nodo de pared: así, al
+//     apuntar o hacer clic en el logo no se abre la ficha del ojo de Dios.
 {
   const rad = (60.0 * Math.PI) / 180;
   const x = R_CUADRO * Math.cos(rad);
   const z = R_CUADRO * Math.sin(rad);
 
   const mIdx = nodes.length;
-  nodes.push({ name: 'mapa_nayarit_marco_madera', mesh: frameMaderaMeshIdx, translation: [0, 0, 0] });
+  nodes.push({ name: 'ojo_de_dios_marco_madera', mesh: frameMaderaMeshIdx, translation: [0, 0, 0] });
   const oIdx = nodes.length;
-  nodes.push({ name: 'mapa_nayarit_marco_oro', mesh: frameOroMeshIdx, translation: [0, 0, 0] });
+  nodes.push({ name: 'ojo_de_dios_marco_oro', mesh: frameOroMeshIdx, translation: [0, 0, 0] });
   const cIdx = nodes.length;
-  nodes.push({ name: 'lienzo_mapa_nayarit_bienvenida', mesh: mapaLienzoMeshIdx, translation: [0, 0, 0.031] });
+  nodes.push({ name: 'lienzo_ojo_de_dios_bienvenida', mesh: ojoLienzoMeshIdx, translation: [0, 0, 0.031] });
+  const stationIdx = nodes.length;
+  nodes.push({ name: 'cuadro_bienvenida_ojo_de_dios', translation: [0, 0, 0], children: [mIdx, oIdx, cIdx] });
 
   // Logo CECAN apilado centrado arriba del cuadro (world Y = 2.28 + 1.72 = 4.00m -> 3.29m..4.71m)
   const cecanIdx = nodes.length;
@@ -627,13 +632,13 @@ const CUADRO_Y = 2.28; // Cuadro: 1.45m..3.11m (espacio limpio de 1.81m arriba p
 
   const rootIdx = nodes.length;
   nodes.push({
-    name: 'cuadro_bienvenida_mapa_nayarit',
+    name: 'pared_bienvenida_ojo_de_dios',
     translation: [x, CUADRO_Y, z],
     rotation: lookAtOriginQuat(x, CUADRO_Y, z),
-    children: [mIdx, oIdx, cIdx, cecanIdx]
+    children: [stationIdx, cecanIdx]
   });
   nodes[0].children.push(rootIdx);
-  console.log(`  ✓ Mapa de Nayarit + Logo CECAN (+60°) pos=(${x.toFixed(2)}, ${CUADRO_Y}, ${z.toFixed(2)})`);
+  console.log(`  ✓ Ojo de Dios + Logo CECAN (+60°) pos=(${x.toFixed(2)}, ${CUADRO_Y}, ${z.toFixed(2)})`);
 }
 
 // 3.2 VANO DERECHO (+120° -> -X, +Z): Cuadro "BIENVENIDOS" (una sola palabra monumental) + Logo Solón Argüello arriba

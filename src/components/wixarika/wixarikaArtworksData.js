@@ -7,6 +7,35 @@ import { ARTWORK_SOURCES } from './referencesData.js';
  * Fuentes: Instituto Nacional de Antropología e Historia (INAH) e INPI
  */
 
+/**
+ * Piezas de la sala de Bienvenida que también abren su ficha (fuera de los 9 cuadros sagrados).
+ * La foto es un cuadro del video de Azteca Noticias (2025, 0:29), una de las referencias del museo.
+ */
+export const WIXARIKA_WELCOME_PIECES = [
+  {
+    id: 'bienvenida_ojo_de_dios',
+    order: 1,
+    stationName: 'cuadro_bienvenida_ojo_de_dios',
+    canvasNodeName: 'lienzo_ojo_de_dios_bienvenida',
+    stationPosition: [3.87, 2.28, 6.703],
+    category: 'Objeto Sagrado',
+    alias: 'Tsikuri',
+    title: 'OJO DE DIOS',
+    nativeName: 'Tsikuri',
+    subtitle: 'MIRILLA DE LOS DIOSES',
+    image: '/texturas/ojo_de_dios_bienvenida.jpg',
+    matcher: (name) => name.includes('ojo_de_dios'),
+    sourceIds: ARTWORK_SOURCES['bienvenida_ojo_de_dios'],
+    keywords: [
+      'Estambre sobre una cruz de varas',
+      'Al centro, un nierika',
+      'Protege a los niños'
+    ],
+    description:
+      'El ojo de Dios (tsikuri) se hace enrollando estambre de colores sobre una cruz de varas y dejando un hueco al centro. Ese hueco es un nierika: una mirilla por la que los dioses se asoman a la tierra. El mara\'akame lo coloca sobre la cabeza de los niños pequeños para presentarlos a los dioses, que desde entonces los protegen.'
+  }
+];
+
 export const WIXARIKA_ARTWORKS = [
   // =========================================================================
   // 1. LAS 6 DEIDADES PRIMORDIALES DEL PANTEÓN WIXÁRIKA

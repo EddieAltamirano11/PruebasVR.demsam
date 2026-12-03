@@ -53,6 +53,23 @@ describe('Pendientes del equipo (revisión de la app)', () => {
     });
   });
 
+  it('Bienvenida: el ojo de Dios reemplaza al mapa, es clickeable y cita su texto y su foto', async () => {
+    const gltf = readGltf();
+    const byName = (n) => gltf.nodes.find((node) => node.name === n);
+    expect(gltf.nodes.some((n) => /mapa_nayarit/.test(n.name))).toBe(false);
+    const station = byName('cuadro_bienvenida_ojo_de_dios');
+    const childNames = (station.children || []).map((i) => gltf.nodes[i].name);
+    expect(childNames).toContain('lienzo_ojo_de_dios_bienvenida');
+    expect(childNames).not.toContain('logo_cecan_bienvenida'); // el logo no abre la ficha
+    const { WIXARIKA_WELCOME_PIECES } = await import('./wixarika/wixarikaArtworksData.js');
+    const { artworkSourceLabel } = await import('./wixarika/referencesData.js');
+    expect(WIXARIKA_WELCOME_PIECES.map((p) => p.stationName)).toEqual(['cuadro_bienvenida_ojo_de_dios']);
+    expect(artworkSourceLabel('bienvenida_ojo_de_dios')).toBe(
+      'Fuentes: Chapela (2021, pp. 29, 46) y Azteca Noticias (2025, 0:29)'
+    );
+    expect(fs.existsSync(path.resolve(process.cwd(), 'public', 'texturas', 'ojo_de_dios_bienvenida.jpg'))).toBe(true);
+  });
+
   it('botones de pared: mismo botón que el resto, con "Referencias" y "Menú"', async () => {
     const gltf = readGltf();
     expect(gltf.nodes.some((n) => n.name === 'boton_bienvenida_acerca_de')).toBe(true);
@@ -105,13 +122,13 @@ describe('Tutorial del visor con íconos', () => {
 describe('Referencias APA 7 verificadas', () => {
   it('cada ficha tiene fuentes existentes y su etiqueta "Fuente: Autor (año, p. X)"', async () => {
     const { SOURCES, ARTWORK_SOURCES, artworkSourceLabel } = await import('./wixarika/referencesData.js');
-    const { WIXARIKA_ARTWORKS, WIXARIKA_GASTRONOMY_DISHES } = await import('./wixarika/wixarikaArtworksData.js');
-    [...WIXARIKA_ARTWORKS, ...WIXARIKA_GASTRONOMY_DISHES].forEach((a) => {
+    const { WIXARIKA_ARTWORKS, WIXARIKA_GASTRONOMY_DISHES, WIXARIKA_WELCOME_PIECES } = await import('./wixarika/wixarikaArtworksData.js');
+    [...WIXARIKA_ARTWORKS, ...WIXARIKA_GASTRONOMY_DISHES, ...WIXARIKA_WELCOME_PIECES].forEach((a) => {
       const ids = ARTWORK_SOURCES[a.id];
       expect(ids && ids.length).toBeGreaterThan(0);
       ids.forEach((id) => expect(SOURCES[id]).toBeDefined());
       const label = artworkSourceLabel(a.id);
-      expect(label).toMatch(/^Fuentes?: .+\((19|20)\d{2}, pp?\. [\d, -]+\)$/);
+      expect(label).toMatch(/^Fuentes?: .+\((19|20)\d{2}, (pp?\. [\d, -]+|\d+:\d{2})\)$/);
       expect(label).not.toMatch(/;/);
     });
   });
@@ -124,6 +141,7 @@ describe('Referencias APA 7 verificadas', () => {
     });
     expect(citeWithPages('chapela2021', '10')).toBe('Chapela (2021, p. 10)');
     expect(citeWithPages('chapela2021', '56, 64')).toBe('Chapela (2021, pp. 56, 64)');
+    expect(citeWithPages('aztecanoticias2025', '0:29')).toBe('Azteca Noticias (2025, 0:29)');
   });
 
   it('las fuentes usan enlaces https, APA sin ";" ni guiones largos y solo caracteres Latin-1', async () => {

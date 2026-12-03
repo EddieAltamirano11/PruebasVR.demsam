@@ -86,7 +86,9 @@ export const ARTWORK_CITATIONS = {
   gastro_tortillas: [['quinonez2019', '19']],
   gastro_tamales: [['quinonez2019', '19']],
   gastro_atole: [['quinonez2019', '19'], ['chapela2021', '19'], ['rodriguez2018', '119']],
-  gastro_maiz_tostado: [['quinonez2019', '19']]
+  gastro_maiz_tostado: [['quinonez2019', '19']],
+  // Texto: Chapela (pp. 29 y 46). Foto: cuadro del video de Azteca Noticias en el minuto 0:29
+  bienvenida_ojo_de_dios: [['chapela2021', '29, 46'], ['aztecanoticias2025', '0:29']]
 };
 
 /** Solo los identificadores de las fuentes de cada ficha. */
@@ -102,11 +104,15 @@ export const REFERENCES_BY_CATEGORY = {
   videos: ['defensamx2022', 'aztecanoticias2025', 'netojr2021']
 };
 
-/** Cita en el texto con página (APA 7): "Chapela (2021, p. 10)" o "Chapela (2021, pp. 56, 64)". */
+/**
+ * Cita en el texto con página (APA 7): "Chapela (2021, p. 10)" o "Chapela (2021, pp. 56, 64)".
+ * En videos se usa el minuto en lugar de la página: "Azteca Noticias (2025, 0:29)".
+ */
 export function citeWithPages(id, pages = '') {
   const cita = SOURCES[id]?.cita;
   if (!cita) return '';
   if (!pages) return cita;
+  if (/^\d+:\d{2}$/.test(pages)) return cita.replace(/\)$/, `, ${pages})`);
   const plural = /[-,]/.test(pages);
   return cita.replace(/\)$/, `, ${plural ? 'pp.' : 'p.'} ${pages})`);
 }
