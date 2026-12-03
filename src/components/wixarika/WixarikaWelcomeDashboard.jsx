@@ -287,31 +287,137 @@ function AutoFitText({ children, fontSize, maxHeight, minScale = 0.7, onHeight, 
   );
 }
 
+/**
+ * Cuerpo de una tarjeta de referencia (zona entre el borde superior y el botón "Ver fuente").
+ * Primero mide el texto con la letra normal; si no cabe, reduce la portada (hasta REF_IMAGE_MIN) y
+ * solo si ni así cabe, ReferenceCardText reduce la letra.
+ */
+const REF_BASE_TITLE = 0.150;
+const REF_BASE_REFERENCE = 0.118;
+const REF_TEXT_GAP = 0.05;
+const REF_IMAGE_TOP = 1.09;
+const REF_IMAGE_MAX = 0.86;
+const REF_IMAGE_MIN = 0.5;
+const REF_TEXT_BOTTOM = -0.74; // 5 cm sobre el borde superior del botón "Ver fuente" (centro -0.94, alto 0.30)
+const REF_DIVIDER_GAP = 0.045; // separación imagen | línea dorada | texto
+
+function ReferenceCardBody({ item, imageUrl, fallbackIcon }) {
+  const [natural, setNatural] = useState(null); // { title, reference } a tamaño normal
+  const measureNatural = (key) => (mesh) => {
+    const b = mesh?.textRenderInfo?.blockBounds;
+    if (!b) return;
+    const h = b[3] - b[1];
+    setNatural((prev) => (prev && Math.abs((prev[key] ?? 0) - h) <= 0.001 ? prev : { ...(prev || {}), [key]: h }));
+  };
+  const naturalReady = natural && natural.title != null && natural.reference != null;
+  const naturalHeight = naturalReady ? natural.title + REF_TEXT_GAP + natural.reference : 0;
+
+  // Espacio total para portada + línea + texto; la portada cede espacio hasta su mínimo
+  const totalSpace = REF_IMAGE_TOP - REF_TEXT_BOTTOM - 2 * REF_DIVIDER_GAP;
+  const imageH = naturalReady
+    ? Math.max(REF_IMAGE_MIN, Math.min(REF_IMAGE_MAX, totalSpace - naturalHeight - 0.02))
+    : REF_IMAGE_MAX;
+  const imageY = REF_IMAGE_TOP - imageH / 2;
+  const dividerY = REF_IMAGE_TOP - imageH - REF_DIVIDER_GAP;
+  const textTop = dividerY - REF_DIVIDER_GAP;
+
+  return (
+    <group>
+      {/* Medición invisible del texto con la letra normal */}
+      {!naturalReady && (
+        <group visible={false}>
+          <Text fontSize={REF_BASE_TITLE} lineHeight={1.12} maxWidth={2.40} overflowWrap="break-word" textAlign="center" onSync={measureNatural('title')}>
+            {item.title}
+          </Text>
+          <Text fontSize={REF_BASE_REFERENCE} lineHeight={1.24} maxWidth={2.40} overflowWrap="break-word" textAlign="center" onSync={measureNatural('reference')}>
+            {item.reference}
+          </Text>
+        </group>
+      )}
+
+      <group position={[0, imageY, 0.002]}>
+        {imageUrl ? (
+          <ReferenceCardImage url={imageUrl} width={2.40} height={imageH} />
+        ) : (
+                      <group position={[0, 0, 0]}>
+                        <mesh position={[0, 0, 0]}>
+                          <planeGeometry args={[2.40, 1.00]} />
+                          <meshBasicMaterial color="#f0e6d2" side={THREE.DoubleSide} />
+                        </mesh>
+                        <LucideVRIcon
+                          name={fallbackIcon}
+                          size={0.34}
+                          color={UNIFIED_ICON_COLOR}
+                          position={[0, 0.12, 0.002]}
+                          strokeWidth={2.4}
+                        />
+                        <Text
+                          position={[0, -0.25, 0.002]}
+                          fontSize={0.095}
+                          color="#78350f"
+                          anchorX="center"
+                          anchorY="middle"
+                          letterSpacing={0.02}
+                        >
+                          [Fotografía en proceso de catalogación]
+                        </Text>
+                      </group>
+        )}
+      </group>
+
+      <mesh position={[0, dividerY, 0.003]}>
+        <planeGeometry args={[2.42, 0.004]} />
+        <meshBasicMaterial color="#d4af37" side={THREE.DoubleSide} />
+      </mesh>
+
+      {naturalReady && (
+        <ReferenceCardText
+          key={`${item.id}-${imageH.toFixed(3)}`}
+          title={item.title}
+          reference={item.reference}
+          link={item.link}
+          top={textTop}
+          width={2.40}
+          maxHeight={textTop - REF_TEXT_BOTTOM}
+        />
+      )}
+    </group>
+  );
+}
+
 function ReferenceCardText({ title, reference, link, top = 0, width = 2.36, maxHeight = 1.10, showLinkText = false }) {
-  const GAP = 0.05;
+  const GAP = REF_TEXT_GAP;
   // Tamaños base equiparables al resto de menús (títulos de cards 0.14–0.15)
-  const BASE_TITLE = 0.150;
-  const BASE_REFERENCE = 0.118;
+  const BASE_TITLE = REF_BASE_TITLE;
+  const BASE_REFERENCE = REF_BASE_REFERENCE;
   const BASE_LINK = 0.104;
   const MIN_SCALE = 0.62;
 
   const [heights, setHeights] = useState({ title: 0.18, reference: 0.45, link: 0.12 });
   const [scale, setScale] = useState(1);
+  // Escala con la que se midió cada texto: solo se vuelve a reducir cuando el título y la referencia
+  // ya se midieron con la escala actual (antes se seguía reduciendo con medidas viejas y la letra
+  // terminaba en el mínimo aunque sobrara espacio).
+  const [measuredAt, setMeasuredAt] = useState({ title: null, reference: null });
 
   const measure = (key) => (mesh) => {
     const bounds = mesh?.textRenderInfo?.blockBounds;
     if (!bounds) return;
     const h = bounds[3] - bounds[1];
     setHeights((prev) => (Math.abs(prev[key] - h) > 0.001 ? { ...prev, [key]: h } : prev));
+    if (key === 'title' || key === 'reference') {
+      setMeasuredAt((prev) => (prev[key] === scale ? prev : { ...prev, [key]: scale }));
+    }
   };
 
   // Si el bloque completo no cabe en la card, reducir la escala poco a poco hasta que quepa
   const totalHeight = heights.title + GAP + heights.reference + (link && showLinkText ? GAP + heights.link : 0);
+  const measuredCurrent = measuredAt.title === scale && measuredAt.reference === scale;
   useEffect(() => {
-    if (totalHeight > maxHeight && scale > MIN_SCALE) {
-      setScale((s) => Math.max(MIN_SCALE, s * 0.94));
+    if (measuredCurrent && totalHeight > maxHeight && scale > MIN_SCALE) {
+      setScale((s) => Math.max(MIN_SCALE, s * 0.96));
     }
-  }, [totalHeight, maxHeight, scale]);
+  }, [measuredCurrent, totalHeight, maxHeight, scale]);
 
   const referenceY = top - heights.title - GAP;
   const linkY = referenceY - heights.reference - GAP;
@@ -1488,52 +1594,13 @@ export function WixarikaWelcomeDashboard({
                   </mesh>
 
 
-                  {/* Área de Imagen Superior (Misma imagen de los cuadros o portada de libros) */}
-                  <group position={[0, 0.66, 0.002]}>
-                    {getReferenceImage(item) ? (
-                      <ReferenceCardImage url={getReferenceImage(item)} width={2.40} height={0.86} />
-                    ) : (
-                      <group position={[0, 0, 0]}>
-                        <mesh position={[0, 0, 0]}>
-                          <planeGeometry args={[2.40, 1.00]} />
-                          <meshBasicMaterial color="#f0e6d2" side={THREE.DoubleSide} />
-                        </mesh>
-                        <LucideVRIcon
-                          name={activeRefCategory === 'videos' ? 'video' : 'utensils'}
-                          size={0.34}
-                          color={UNIFIED_ICON_COLOR}
-                          position={[0, 0.12, 0.002]}
-                          strokeWidth={2.4}
-                        />
-                        <Text
-                          position={[0, -0.25, 0.002]}
-                          fontSize={0.095}
-                          color="#78350f"
-                          anchorX="center"
-                          anchorY="middle"
-                          letterSpacing={0.02}
-                        >
-                          [Fotografía en proceso de catalogación]
-                        </Text>
-                      </group>
-                    )}
-
-                  </group>
-
-                  {/* Línea divisoria dorada bajo la imagen */}
-                  <mesh position={[0, 0.18, 0.003]}>
-                    <planeGeometry args={[2.42, 0.004]} />
-                    <meshBasicMaterial color="#d4af37" side={THREE.DoubleSide} />
-                  </mesh>
-
-                  {/* Título, referencia y fuente apilados con medición real (sin encimarse) */}
-                  <ReferenceCardText
-                    title={item.title}
-                    reference={item.reference}
-                    link={item.link}
-                    top={0.13}
-                    width={2.40}
-                    maxHeight={0.86}
+                  {/* Portada, línea dorada y texto: la portada se reduce si el texto no cabe con la
+                      letra normal; la letra solo se reduce si ni así cabe */}
+                  <ReferenceCardBody
+                    key={item.id}
+                    item={item}
+                    imageUrl={getReferenceImage(item)}
+                    fallbackIcon={activeRefCategory === 'videos' ? 'video' : 'utensils'}
                   />
 
                   {/* Botón que lleva a la fuente (con aviso de salida de BiblioVR) */}
