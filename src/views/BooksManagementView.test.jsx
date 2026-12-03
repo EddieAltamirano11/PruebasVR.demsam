@@ -50,6 +50,29 @@ const openEditAndSave = async () => {
   await flush();
 };
 
+describe('Portada al autocompletar por ISBN', () => {
+  it('trae la portada de Open Library si el libro no tiene', async () => {
+    const realFetch = globalThis.fetch;
+    globalThis.fetch = vi.fn(async () => ({
+      ok: true,
+      json: async () => ({
+        'ISBN:9682985188': { title: 'Relatos', cover: { medium: 'https://covers.openlibrary.org/b/id/1-M.jpg' } }
+      })
+    }));
+    try {
+      act(() => container.querySelector('[title="Editar información del libro"]').click());
+      const autocomplete = [...container.querySelectorAll('button')].find((b) => /Autocompletar/i.test(b.textContent));
+      expect(autocomplete).toBeDefined();
+      await act(async () => autocomplete.click());
+      await flush();
+      const urlInput = container.querySelector('input[type="url"]');
+      expect(urlInput.value).toBe('https://covers.openlibrary.org/b/id/1-M.jpg');
+    } finally {
+      globalThis.fetch = realFetch;
+    }
+  });
+});
+
 describe('Guardar cambios de un libro', () => {
   it('si falla, el error se ve dentro del modal y el modal sigue abierto', async () => {
     updateBookInInventory.mockRejectedValue(Object.assign(new Error('rls'), { code: '42501' }));

@@ -236,7 +236,8 @@ export function toDatabaseRow(book) {
     recomendado: book.recomendado !== false,
     sinopsis: book.sinopsis || null
   };
-  if (book.portada_url) row.portada_url = book.portada_url;
+  // Siempre se manda: así "Quitar" la portada también se guarda
+  row.portada_url = book.portada_url || null;
   if (book.archivo_digital_url) row.archivo_digital_url = book.archivo_digital_url;
   return row;
 }
@@ -339,7 +340,7 @@ function normalizeBook(bookData, cultures, base = {}) {
     editorial: bookData.editorial?.trim() || base.editorial || 'Fondo Editorial Indígena de Nayarit',
     seccion: bookData.seccion?.trim() || base.seccion || 'Sala de Culturas Vivas & VR (SEC-VR-01)',
     sinopsis: bookData.sinopsis?.trim() ?? base.sinopsis ?? '',
-    portada_url: bookData.portada_url || base.portada_url || null,
+    portada_url: bookData.portada_url !== undefined ? bookData.portada_url || null : base.portada_url || null,
     archivo_digital_url: bookData.archivo_digital_url || base.archivo_digital_url || null
   };
 }

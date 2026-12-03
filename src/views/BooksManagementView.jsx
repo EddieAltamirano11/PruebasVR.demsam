@@ -10,6 +10,7 @@ import {
 } from '../services/inventoryService';
 import { getCultures, subscribeCultures } from '../services/culturalService';
 import { validateIsbn, normalizeIsbn, lookupIsbn, friendlyErrorMessage } from '../utils/isbn';
+import { uploadCover, validateCoverFile, isValidCoverUrl } from '../services/coverService';
 import {
   BookOpen,
   Plus,
@@ -25,7 +26,8 @@ import {
   PlusCircle,
   MinusCircle,
   Layers,
-  ChevronDown
+  ChevronDown,
+  ImagePlus
 } from 'lucide-react';
 
 export function BooksManagementView() {
@@ -49,6 +51,8 @@ export function BooksManagementView() {
   const [formError, setFormError] = useState('');
   const [saving, setSaving] = useState(false);
   const [isbnLookupState, setIsbnLookupState] = useState('idle'); // 'idle' | 'loading' | 'found' | 'notfound'
+  const [coverUploading, setCoverUploading] = useState(false);
+  const [coverError, setCoverError] = useState('');
 
   // Form State
   const [formData, setFormData] = useState({
@@ -63,7 +67,8 @@ export function BooksManagementView() {
     anio: 2024,
     editorial: '',
     seccion: 'Sala de Culturas Vivas & VR (SEC-VR-01)',
-    sinopsis: ''
+    sinopsis: '',
+    portada_url: ''
   });
 
   const loadAll = async () => {
@@ -120,11 +125,13 @@ export function BooksManagementView() {
       anio: new Date().getFullYear(),
       editorial: 'Fondo Editorial Indígena de Nayarit',
       seccion: 'Sala de Culturas Vivas & VR (SEC-VR-01)',
-      sinopsis: ''
+      sinopsis: '',
+      portada_url: ''
     });
     setIsbnError('');
     setIsbnLookupState('idle');
     setFormError('');
+    setCoverError('');
     setIsModalOpen(true);
   };
 
@@ -151,9 +158,33 @@ export function BooksManagementView() {
           ? found.editorial || prev.editorial
           : prev.editorial,
       anio: found.anio || prev.anio,
-      codigo: prev.codigo || check.normalized
+      codigo: prev.codigo || check.normalized,
+      // Portada de Open Library (solo si el libro aún no tiene una)
+      portada_url: prev.portada_url?.trim() ? prev.portada_url : found.portada || prev.portada_url
     }));
     setIsbnLookupState('found');
+  };
+
+  // Subir una foto de portada a Supabase Storage y poner su URL en el formulario
+  const handleCoverFile = async (e) => {
+    const file = e.target.files?.[0];
+    e.target.value = ''; // permite volver a elegir el mismo archivo
+    if (!file) return;
+    const problem = validateCoverFile(file);
+    if (problem) {
+      setCoverError(problem);
+      return;
+    }
+    setCoverError('');
+    setCoverUploading(true);
+    try {
+      const url = await uploadCover(file);
+      setFormData((prev) => ({ ...prev, portada_url: url }));
+    } catch (err) {
+      setCoverError(err?.message || 'No se pudo subir la portada.');
+    } finally {
+      setCoverUploading(false);
+    }
   };
 
   // Abrir modal de editar libro
@@ -171,11 +202,13 @@ export function BooksManagementView() {
       anio: book.anio || 2024,
       editorial: book.editorial || '',
       seccion: book.seccion || 'Sala de Culturas Vivas & VR (SEC-VR-01)',
-      sinopsis: book.sinopsis || ''
+      sinopsis: book.sinopsis || '',
+      portada_url: book.portada_url || book.portadaUrl || ''
     });
     setIsbnError('');
     setIsbnLookupState('idle');
     setFormError('');
+    setCoverError('');
     setIsModalOpen(true);
   };
 
@@ -194,6 +227,14 @@ export function BooksManagementView() {
       setIsbnError(isbnCheck.message);
       return;
     }
+    if (coverUploading) {
+      setFormError('Espera a que termine de subirse la portada.');
+      return;
+    }
+    if (!isValidCoverUrl(formData.portada_url)) {
+      setCoverError('La dirección de la portada no es válida: debe empezar con https://');
+      return;
+    }
 
     setSaving(true);
     try {
@@ -203,6 +244,7 @@ export function BooksManagementView() {
         titulo: formData.titulo.trim(),
         autor: formData.autor.trim(),
         isbn: formData.isbn.trim(),
+        portada_url: formData.portada_url?.trim() || '',
         codigo: formData.codigo?.trim() || isbnCheck.normalized,
         stock: Math.max(0, Number.parseInt(formData.stock, 10) || 0),
         cultura: selectedCultObj ? selectedCultObj.nombre : 'Cultura Viva'
@@ -690,7 +732,7 @@ export function BooksManagementView() {
                 )}
                 {!isbnError && isbnLookupState === 'idle' && (
                   <p className="mt-1 text-slate-500">
-                    Escribe el ISBN y pulsa Autocompletar para llenar título, autor, editorial y año.
+                    Escribe el ISBN y pulsa Autocompletar para llenar título, autor, editorial, año y portada.
                   </p>
                 )}
               </div>
@@ -798,6 +840,65 @@ export function BooksManagementView() {
                   onChange={(e) => setFormData({ ...formData, seccion: e.target.value })}
                   className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-lg focus:outline-none focus:border-[#E5A00D]"
                 />
+              </div>
+
+              {/* Portada: se ve en el inventario y en "Libros recomendados" del museo */}
+              <div>
+                <span className="block font-bold text-slate-700 mb-1">Portada</span>
+                <div className="flex items-start gap-3">
+                  <div className="shrink-0 w-16 rounded-md border border-slate-200 bg-slate-100 overflow-hidden flex items-center justify-center" style={{ height: '5.5rem' }}>
+                    {formData.portada_url && isValidCoverUrl(formData.portada_url) ? (
+                      <img
+                        src={formData.portada_url}
+                        alt="Vista previa de la portada"
+                        className="w-full h-full object-cover"
+                        onError={() => setCoverError('No se pudo mostrar la imagen de esa dirección.')}
+                        onLoad={() => setCoverError('')}
+                      />
+                    ) : (
+                      <BookOpen size={20} className="text-slate-400" />
+                    )}
+                  </div>
+                  <div className="flex-1 min-w-0 space-y-2">
+                    <input
+                      type="url"
+                      placeholder="https://... (o súbela con el botón)"
+                      value={formData.portada_url}
+                      onChange={(e) => {
+                        setCoverError('');
+                        setFormData({ ...formData, portada_url: e.target.value });
+                      }}
+                      className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-lg focus:outline-none focus:border-[#E5A00D]"
+                    />
+                    <div className="flex flex-wrap items-center gap-2">
+                      <label
+                        className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-slate-300 font-bold text-slate-700 bg-white hover:bg-slate-50 ${
+                          coverUploading ? 'opacity-60 cursor-wait' : 'cursor-pointer'
+                        }`}
+                      >
+                        <ImagePlus size={15} />
+                        {coverUploading ? 'Subiendo…' : 'Subir foto'}
+                        <input
+                          type="file"
+                          accept="image/jpeg,image/png,image/webp"
+                          className="sr-only"
+                          disabled={coverUploading}
+                          onChange={handleCoverFile}
+                        />
+                      </label>
+                      {formData.portada_url && (
+                        <button
+                          type="button"
+                          onClick={() => setFormData({ ...formData, portada_url: '' })}
+                          className="px-3 py-1.5 rounded-lg font-bold text-slate-500 hover:bg-slate-100"
+                        >
+                          Quitar
+                        </button>
+                      )}
+                    </div>
+                    {coverError && <p className="text-red-600 font-medium">{coverError}</p>}
+                  </div>
+                </div>
               </div>
 
               <div>
