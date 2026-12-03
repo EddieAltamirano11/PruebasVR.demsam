@@ -229,7 +229,7 @@ export function BooksManagementView() {
     try {
       await adjustStock(bookId, delta);
     } catch (err) {
-      console.error('Error ajustando stock:', err);
+      showFeedback('No se pudo cambiar el stock. ' + friendlyErrorMessage(err), 'error');
     }
   };
 
@@ -238,7 +238,7 @@ export function BooksManagementView() {
     try {
       await toggleRecommendation(bookId);
     } catch (err) {
-      console.error('Error conmutando recomendación:', err);
+      showFeedback('No se pudo cambiar la recomendación. ' + friendlyErrorMessage(err), 'error');
     }
   };
 

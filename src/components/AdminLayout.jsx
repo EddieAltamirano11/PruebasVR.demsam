@@ -3,9 +3,11 @@ import { BiblioLogo } from './BiblioLogo.jsx';
 import { UserProfileModal } from './UserProfileModal.jsx';
 import { useAuth } from '../context/AuthContext.jsx';
 import { ExperienceSelector } from './ExperienceSelector.jsx';
+import { canCreateAccounts, resolveRole } from '../services/accountService';
 import {
   LayoutGrid,
   BookOpen,
+  UserPlus,
   LogOut,
   Menu,
   X
@@ -16,7 +18,7 @@ export function AdminLayout({ activeTab, onSelectTab, children, onSignOut, onLau
   const [profileModalOpen, setProfileModalOpen] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
-  const role = profile?.rol || user?.user_metadata?.rol || 'admin';
+  const role = resolveRole(profile, user);
   const roleLabel =
     role === 'admin'
       ? 'Administrador'
@@ -51,6 +53,8 @@ export function AdminLayout({ activeTab, onSelectTab, children, onSignOut, onLau
       label: 'Inventario de Libros',
       icon: BookOpen
     },
+    // Solo el administrador ve la creación de cuentas
+    ...(canCreateAccounts(role) ? [{ id: 'accounts', label: 'Cuentas', icon: UserPlus }] : [])
   ];
 
   const getPageTitle = (tab) => {
@@ -59,6 +63,8 @@ export function AdminLayout({ activeTab, onSelectTab, children, onSignOut, onLau
         return 'Panel de Control General';
       case 'books':
         return 'Inventario de Libros — Culturas Vivas';
+      case 'accounts':
+        return 'Cuentas del Panel';
       default:
         return 'Panel de Control General';
     }

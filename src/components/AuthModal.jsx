@@ -223,36 +223,20 @@ export function AuthModal({ isOpen, onClose }) {
               </button>
             </form>
 
-            {/* SELECTOR ENTRE LOGIN / REGISTRO */}
-            <div className="mt-4 pt-3 text-center border-t border-slate-800 text-xs text-slate-400">
-              {mode === 'login' ? (
-                <p>
-                  ¿No tienes cuenta?{' '}
-                  <button
-                    onClick={() => {
-                      setMode('register');
-                      setErrorMsg('');
-                    }}
-                    className="text-sky-400 font-semibold hover:underline"
-                  >
-                    Regístrate aquí
-                  </button>
-                </p>
-              ) : (
-                <p>
-                  ¿Ya tienes cuenta?{' '}
-                  <button
-                    onClick={() => {
-                      setMode('login');
-                      setErrorMsg('');
-                    }}
-                    className="text-sky-400 font-semibold hover:underline"
-                  >
-                    Inicia sesión
-                  </button>
-                </p>
-              )}
-            </div>
+            {/* Sin registro público: las cuentas las crea el administrador desde el panel */}
+            {mode !== 'login' && (
+              <div className="mt-4 pt-3 text-center border-t border-slate-800 text-xs text-slate-400">
+                <button
+                  onClick={() => {
+                    setMode('login');
+                    setErrorMsg('');
+                  }}
+                  className="text-sky-400 font-semibold hover:underline"
+                >
+                  Volver a iniciar sesión
+                </button>
+              </div>
+            )}
           </>
         )}
       </div>

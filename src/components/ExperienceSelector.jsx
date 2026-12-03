@@ -101,9 +101,6 @@ export function ExperienceSelector({ onSelect, variant = 'cards', tone = 'dark',
               </div>
               <h2 className="mt-5 text-2xl font-extrabold text-[#1c1917]">{opt.title}</h2>
               <p className="mt-2 text-sm leading-relaxed text-[#44403c]">{opt.description}</p>
-              <span className="mt-5 inline-flex items-center gap-1 text-sm font-bold text-[#b45309] group-hover:gap-2 transition-all">
-                Entrar al museo →
-              </span>
             </button>
 
             {/* Aviso encima de la tarjeta opaca cuando el dispositivo no soporta VR */}

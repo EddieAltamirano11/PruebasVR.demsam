@@ -6,6 +6,7 @@ import { CounterCheckoutModal } from './components/CounterCheckoutModal.jsx';
 import { AdminLayout } from './components/AdminLayout.jsx';
 import { DashboardView } from './views/DashboardView.jsx';
 import { BooksManagementView } from './views/BooksManagementView.jsx';
+import { AccountsView } from './views/AccountsView.jsx';
 import { LoginView } from './views/LoginView.jsx';
 import { ExperienceLandingView } from './views/ExperienceLandingView.jsx';
 import { RotateDeviceHint } from './components/RotateDeviceHint.jsx';
@@ -49,7 +50,7 @@ function AppContent() {
   }, []);
 
   const [viewMode, setViewMode] = useState(() => (checkIsAdminEndpoint() ? 'admin' : 'museum'));
-  const [activeTab, setActiveTab] = useState('dashboard'); // 'dashboard' | 'books'
+  const [activeTab, setActiveTab] = useState('dashboard'); // 'dashboard' | 'books' | 'accounts'
 
   // Experiencia elegida por el visitante: null (pantalla de selección) | 'vr' | '2d'.
   // Siempre inicia en null para que la app abra en el selector de experiencia.
@@ -301,6 +302,7 @@ function AppContent() {
           />
         )}
         {activeTab === 'books' && <BooksManagementView />}
+        {activeTab === 'accounts' && <AccountsView />}
       </AdminLayout>
     );
   }

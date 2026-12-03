@@ -29,7 +29,9 @@ export function mapSupabaseBookToVR(row, index = 0) {
     variant: variant,
     portadaUrl: row.portada_url || null,
     archivoDigitalUrl: row.archivo_digital_url || null,
-    synopsis: row.editorial 
+    synopsis: row.sinopsis
+      ? row.sinopsis
+      : row.editorial
       ? `${row.titulo}. Publicado por ${row.editorial}${row.anio_publicacion ? ` (${row.anio_publicacion})` : ''}. Acervo cultural en resguardo.`
       : `${row.titulo}. Ejemplar catalogado en el fondo patrimonial de la biblioteca.`
   };
@@ -48,7 +50,7 @@ export async function fetchRecommendedBooks(signal) {
     return null;
   }
   try {
-    const endpoint = `${SUPABASE_URL}/rest/v1/libros?select=*,culturas(nombre),secciones(nombre,codigo)&order=anio_publicacion.desc.nullslast`;
+    const endpoint = `${SUPABASE_URL}/rest/v1/libros?select=*,culturas(nombre),secciones(nombre,codigo)&order=created_at.asc`;
     
     const response = await fetch(endpoint, {
       method: 'GET',
@@ -70,7 +72,9 @@ export async function fetchRecommendedBooks(signal) {
       return null;
     }
 
-    const nonLegacyData = data.filter((row) => !isLegacySeed(row));
+    // Libros del inventario del panel (sin las semillas antiguas) marcados como recomendados.
+    // Si la columna `recomendado` aún no existe, se muestran todos.
+    const nonLegacyData = data.filter((row) => !isLegacySeed(row) && row.recomendado !== false);
     if (nonLegacyData.length === 0) {
       return null;
     }

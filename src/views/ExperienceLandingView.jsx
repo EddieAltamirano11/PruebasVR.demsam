@@ -1,32 +1,32 @@
 import React from 'react';
 import { LogIn, LayoutGrid, AlertTriangle, Share } from 'lucide-react';
 import { isIOSDevice, isStandaloneDisplay } from '../utils/vrSupport.js';
-import { BiblioLogo } from '../components/BiblioLogo.jsx';
 import { ExperienceSelector } from '../components/ExperienceSelector.jsx';
 
 /**
- * Logos institucionales (los mismos que se ven en la sala de Bienvenida del museo).
- * En computadora (sm+) van al doble de tamaño que en celular.
+ * Logos institucionales del header, en este orden: CECAN, Solón Argüello, TecNM e ITT.
+ * Van juntos sobre una franja clara, arriba a la izquierda, en la misma fila que "Iniciar sesión".
+ * La altura se ajusta por logo para que todos se vean del mismo tamaño (cada imagen trae distinto margen).
  */
 export const INSTITUTION_LOGOS = [
-  { src: './texturas/logo_itt_bienvenida.png', alt: 'Instituto Tecnológico de Tepic', className: 'h-10 sm:h-28' },
   {
-    src: './texturas/logo_cecan_bienvenida.png',
+    src: './texturas/logo_cecan_horizontal.png',
     alt: 'Consejo Estatal para la Cultura y las Artes de Nayarit (CECAN)',
-    // La imagen trae mucho margen interno: un poco más alta para verse del mismo tamaño que las demás
-    className: 'h-12 sm:h-36'
+    className: 'h-5 sm:h-11'
   },
   {
     src: './texturas/logo_solon_arguello_bienvenida.png',
     alt: 'Biblioteca Pública Central Estatal Solón Argüello',
-    className: 'h-9 sm:h-24'
-  }
+    className: 'h-6 sm:h-12'
+  },
+  { src: './texturas/logo_tecnm.png', alt: 'Tecnológico Nacional de México', className: 'h-6 sm:h-12' },
+  { src: './texturas/logo_itt_bienvenida.png', alt: 'Instituto Tecnológico de Tepic', className: 'h-7 sm:h-14' }
 ];
 
 /**
  * Pantalla de inicio: el visitante elige cómo recorrer el museo (VR o 2D).
  * Se muestra siempre al entrar a la app, encima de la escena 3D que se precarga detrás.
- * Arriba a la derecha: acceso al login del panel administrativo.
+ * Header: logos institucionales a la izquierda y acceso al login del panel administrativo a la derecha.
  */
 export function ExperienceLandingView({
   onSelectExperience,
@@ -43,16 +43,23 @@ export function ExperienceLandingView({
       aria-modal="true"
       aria-labelledby="experience-landing-title"
     >
-      {/* Barra superior: identidad a la izquierda, iniciar sesión a la derecha */}
-      <header className="flex items-center justify-between gap-3 px-4 sm:px-8 py-4">
-        <div className="flex items-center gap-3 min-w-0">
-          <BiblioLogo size={34} />
-          <span className="font-extrabold text-lg text-white tracking-tight truncate">BiblioVR</span>
+      {/* Barra superior: logos institucionales pegados a la izquierda, iniciar sesión a la derecha */}
+      <header className="flex flex-wrap items-center justify-between gap-3 pl-2 pr-4 sm:pl-3 sm:pr-8 py-3">
+        <div className="inline-flex min-w-0 max-w-full items-center gap-2.5 rounded-2xl bg-[#faf6eb] px-3 py-2 shadow-lg sm:gap-6 sm:px-5 sm:py-2.5">
+          {INSTITUTION_LOGOS.map((logo) => (
+            <img
+              key={logo.src}
+              src={logo.src}
+              alt={logo.alt}
+              className={`${logo.className} w-auto shrink object-contain`}
+              draggable="false"
+            />
+          ))}
         </div>
         <button
           type="button"
           onClick={onLogin}
-          className="shrink-0 inline-flex items-center gap-2 px-4 py-2.5 rounded-full text-sm font-bold text-[#0B1A30] bg-[#E5A00D] hover:bg-amber-400 shadow-lg focus:outline-none focus-visible:ring-4 focus-visible:ring-amber-300/60 transition-colors cursor-pointer"
+          className="ml-auto shrink-0 inline-flex items-center gap-2 px-4 py-2.5 rounded-full text-sm font-bold text-[#0B1A30] bg-[#E5A00D] hover:bg-amber-400 shadow-lg focus:outline-none focus-visible:ring-4 focus-visible:ring-amber-300/60 transition-colors cursor-pointer"
         >
           {isAuthenticated ? <LayoutGrid size={17} /> : <LogIn size={17} />}
           {isAuthenticated ? 'Panel Admin' : 'Iniciar sesión'}
@@ -60,19 +67,6 @@ export function ExperienceLandingView({
       </header>
 
       <main className="mx-auto w-full max-w-4xl px-4 sm:px-8 pt-4 sm:pt-6 pb-12 flex flex-col items-center text-center">
-        {/* Logos institucionales arriba y al centro, sobre una franja clara para que se lean bien */}
-        <div className="mb-6 sm:mb-8 inline-flex max-w-full flex-wrap items-center justify-center gap-x-5 gap-y-3 rounded-2xl bg-[#faf6eb] px-4 py-3 shadow-lg sm:gap-x-14 sm:px-10 sm:py-5">
-          {INSTITUTION_LOGOS.map((logo) => (
-            <img
-              key={logo.src}
-              src={logo.src}
-              alt={logo.alt}
-              className={`${logo.className} w-auto object-contain`}
-              draggable="false"
-            />
-          ))}
-        </div>
-
         <p className="text-xs sm:text-sm font-bold uppercase tracking-[0.2em] text-[#E5A00D]">
           Biblioteca Pública Central Estatal Solón Argüello
         </p>

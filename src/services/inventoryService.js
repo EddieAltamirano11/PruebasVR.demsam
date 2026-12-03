@@ -75,6 +75,8 @@ export function isLegacySeed(b) {
 }
 
 const STORAGE_KEY = 'bibliovr_libros_inventario';
+// ¿La última lectura encontró libros reales en la base de datos?
+let databaseHasBooks = true;
 const listeners = new Set();
 
 function notifyListeners(books) {
@@ -138,15 +140,17 @@ export async function getInventoryBooks() {
   );
 
   let rawBooks = [];
+  let fromDatabase = false;
 
   if (isSupabaseConfigured) {
     try {
       const { data, error } = await supabase
         .from('libros')
         .select('*, culturas(id, nombre), secciones(id, nombre, codigo)')
-        .order('id', { ascending: true });
+        .order('created_at', { ascending: true });
 
-      if (!error && Array.isArray(data) && data.length > 0) {
+      if (!error && Array.isArray(data)) {
+        fromDatabase = true;
         rawBooks = data
           .filter((b) => !isLegacySeed(b))
           .map((b) => ({
@@ -159,12 +163,12 @@ export async function getInventoryBooks() {
             codigo: b.secciones?.codigo || b.codigo || b.isbn || 'SEC-VR-01',
             stock: typeof b.stock === 'number' ? b.stock : 1,
             disponible: b.disponible !== false && (b.stock === null || b.stock > 0),
-            recomendado: b.recomendado !== undefined ? Boolean(b.recomendado) : true,
+            recomendado: b.recomendado !== undefined && b.recomendado !== null ? Boolean(b.recomendado) : true,
             anio: b.anio_publicacion || b.anio || 2024,
             editorial: b.editorial || 'Fondo Cultural de Nayarit',
             seccion: b.secciones?.nombre || b.seccion || 'Sala de Culturas Vivas & VR',
             seccion_id: b.seccion_id || null,
-            sinopsis: b.sinopsis || b.descripcion || `${b.titulo || 'Libro'}. Acervo bibliográfico en resguardo.`,
+            sinopsis: b.sinopsis || b.descripcion || '',
             portada_url: b.portada_url || null,
             archivo_digital_url: b.archivo_digital_url || null
           }));
@@ -174,7 +178,12 @@ export async function getInventoryBooks() {
     }
   }
 
-  if (rawBooks.length === 0) {
+  // Con la base de datos disponible, el panel muestra lo mismo que el museo: los libros guardados o,
+  // si todavía no hay ninguno, el catálogo base. La copia local solo se usa sin conexión.
+  if (fromDatabase) {
+    databaseHasBooks = rawBooks.length > 0;
+    if (!databaseHasBooks) rawBooks = [...DEFAULT_INVENTORY_BOOKS];
+  } else if (rawBooks.length === 0) {
     rawBooks = loadLocalBooks();
   }
 
@@ -197,101 +206,157 @@ export async function getInventoryBooks() {
   return filtered;
 }
 
-/**
- * Agrega un nuevo libro al inventario, validando que pertenezca a una Cultura Viva
- */
-export async function addBookToInventory(bookData) {
-  const cultures = await getCultures();
-  const matchedCulture = cultures.find(
-    (c) => c.id === bookData.cultura_id || c.nombre?.toLowerCase() === bookData.cultura?.toLowerCase()
-  ) || cultures[0] || DEFAULT_CULTURAS[0];
+// ---------------------------------------------------------------------------
+// Escritura en Supabase
+// ---------------------------------------------------------------------------
+// La tabla public.libros genera su propio id (UUID). Las columnas `recomendado` y `sinopsis` se
+// agregan con la migración supabase/migrations/20261202_libros_recomendado_sinopsis.sql; mientras no
+// se aplique, se guardan los demás campos y esos dos se omiten (sin perder el libro).
+const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+export const isDatabaseId = (id) => UUID_RE.test(String(id || ''));
 
-  const stockNumber = Math.max(0, parseInt(bookData.stock, 10) || 0);
+const OPTIONAL_COLUMNS = ['recomendado', 'sinopsis'];
+let optionalColumnsMissing = false;
 
-  const newBook = {
-    id: bookData.id || `lib-${Date.now()}`,
-    titulo: bookData.titulo?.trim() || 'Sin título',
-    autor: bookData.autor?.trim() || 'Autor no especificado',
-    cultura_id: matchedCulture.id,
-    cultura: matchedCulture.nombre,
-    isbn: bookData.isbn?.trim() || `ISBN-VR-${Date.now().toString().slice(-4)}`,
-    codigo: bookData.codigo?.trim() || bookData.isbn?.trim() || 'SEC-VR-01',
-    stock: stockNumber,
-    disponible: stockNumber > 0 && bookData.disponible !== false,
-    recomendado: Boolean(bookData.recomendado),
-    anio: parseInt(bookData.anio, 10) || new Date().getFullYear(),
-    editorial: bookData.editorial?.trim() || 'Fondo Editorial Indígena de Nayarit',
-    seccion: bookData.seccion?.trim() || 'Sala de Culturas Vivas & VR (SEC-VR-01)',
-    sinopsis: bookData.sinopsis?.trim() || ''
+function isMissingColumnError(error) {
+  return Boolean(error) && (error.code === 'PGRST204' || error.code === '42703' || /column/i.test(error.message || ''));
+}
+
+/** Convierte un libro del inventario a las columnas de public.libros. */
+export function toDatabaseRow(book) {
+  const row = {
+    titulo: book.titulo,
+    autor: book.autor,
+    cultura_id: isDatabaseId(book.cultura_id) ? book.cultura_id : null,
+    isbn: book.isbn || null,
+    stock: book.stock,
+    disponible: book.disponible,
+    anio_publicacion: Number.parseInt(book.anio, 10) || null,
+    editorial: book.editorial || null,
+    recomendado: book.recomendado !== false,
+    sinopsis: book.sinopsis || null
   };
+  if (book.portada_url) row.portada_url = book.portada_url;
+  if (book.archivo_digital_url) row.archivo_digital_url = book.archivo_digital_url;
+  return row;
+}
 
-  if (isSupabaseConfigured) {
-    try {
-      const payload = {
-        id: newBook.id,
-        titulo: newBook.titulo,
-        autor: newBook.autor,
-        cultura_id: newBook.cultura_id,
-        isbn: newBook.isbn,
-        stock: newBook.stock,
-        disponible: newBook.disponible,
-        anio_publicacion: newBook.anio,
-        editorial: newBook.editorial
-      };
-      if (newBook.portada_url) payload.portada_url = newBook.portada_url;
-      if (newBook.archivo_digital_url) payload.archivo_digital_url = newBook.archivo_digital_url;
+// Las reglas de la base de datos (RLS) no marcan error: simplemente no cambian ninguna fila
+function permissionError() {
+  const err = new Error('permission denied: row-level security');
+  err.code = '42501';
+  return err;
+}
 
-      await supabase.from('libros').insert(payload);
-    } catch (err) {
-      console.info('[inventoryService] Inserción en Supabase diferida a local:', err?.message);
-    }
-  }
-
-  const current = loadLocalBooks();
-  const updated = [newBook, ...current];
-  saveLocalBooks(updated);
-  return newBook;
+function withoutOptional(row) {
+  const copy = { ...row };
+  OPTIONAL_COLUMNS.forEach((c) => delete copy[c]);
+  return copy;
 }
 
 /**
- * Actualiza la información o inventario de un libro
+ * Ejecuta una escritura con `build(row)` y revisa el resultado: si faltan las columnas opcionales,
+ * reintenta sin ellas; si las reglas de la base de datos no dejan escribir (0 filas), lanza error.
+ */
+async function writeRow(row, build) {
+  const first = optionalColumnsMissing ? withoutOptional(row) : row;
+  let { data, error } = await build(first);
+  if (error && !optionalColumnsMissing && isMissingColumnError(error)) {
+    optionalColumnsMissing = true;
+    ({ data, error } = await build(withoutOptional(row)));
+  }
+  if (error) throw error; // conserva el código (23505, 42501...) para el mensaje amable
+  if (!Array.isArray(data) || data.length === 0) throw permissionError();
+  return data[0];
+}
+
+const insertRow = (row) => writeRow(row, (r) => supabase.from('libros').insert(r).select('id'));
+
+/**
+ * La primera vez que el administrador guarda algo y la base de datos aún no tiene libros, se suben
+ * también los libros del catálogo base: así no desaparecen del museo al llegar el primer libro real.
+ */
+async function ensureBaseCatalogInDatabase(exceptId) {
+  if (databaseHasBooks) return;
+  for (const base of DEFAULT_INVENTORY_BOOKS) {
+    if (base.id !== exceptId) await insertRow(toDatabaseRow(base));
+  }
+  databaseHasBooks = true;
+}
+const updateRow = (id, row) => writeRow(row, (r) => supabase.from('libros').update(r).eq('id', id).select('id'));
+
+function normalizeBook(bookData, cultures, base = {}) {
+  const matchedCulture =
+    cultures.find((c) => c.id === bookData.cultura_id || c.nombre?.toLowerCase() === bookData.cultura?.toLowerCase()) ||
+    cultures[0] ||
+    DEFAULT_CULTURAS[0];
+  const stockNumber = Math.max(0, parseInt(bookData.stock ?? base.stock, 10) || 0);
+  return {
+    ...base,
+    titulo: bookData.titulo?.trim() || base.titulo || 'Sin título',
+    autor: bookData.autor?.trim() || base.autor || 'Autor no especificado',
+    cultura_id: matchedCulture.id,
+    cultura: matchedCulture.nombre,
+    isbn: bookData.isbn?.trim() ?? base.isbn ?? '',
+    codigo: bookData.codigo?.trim() || bookData.isbn?.trim() || base.codigo || 'SEC-VR-01',
+    stock: stockNumber,
+    disponible: stockNumber > 0 && (bookData.disponible ?? base.disponible) !== false,
+    recomendado: bookData.recomendado !== undefined ? Boolean(bookData.recomendado) : base.recomendado !== false,
+    anio: parseInt(bookData.anio ?? base.anio, 10) || new Date().getFullYear(),
+    editorial: bookData.editorial?.trim() || base.editorial || 'Fondo Editorial Indígena de Nayarit',
+    seccion: bookData.seccion?.trim() || base.seccion || 'Sala de Culturas Vivas & VR (SEC-VR-01)',
+    sinopsis: bookData.sinopsis?.trim() ?? base.sinopsis ?? '',
+    portada_url: bookData.portada_url || base.portada_url || null,
+    archivo_digital_url: bookData.archivo_digital_url || base.archivo_digital_url || null
+  };
+}
+
+/**
+ * Agrega un nuevo libro al inventario. Con Supabase se guarda en public.libros (de ahí lo lee el
+ * menú "Libros recomendados" del museo); si falla, se lanza el error para avisar al administrador.
+ */
+export async function addBookToInventory(bookData) {
+  const cultures = await getCultures();
+  const book = normalizeBook(bookData, cultures);
+
+  if (isSupabaseConfigured) {
+    await ensureBaseCatalogInDatabase();
+    const created = await insertRow(toDatabaseRow(book));
+    const saved = { ...book, id: created.id };
+    await getInventoryBooks();
+    return saved;
+  }
+
+  const saved = { ...book, id: bookData.id || `lib-${Date.now()}` };
+  saveLocalBooks([saved, ...loadLocalBooks()]);
+  return saved;
+}
+
+/**
+ * Actualiza la información o inventario de un libro. Un libro del catálogo base (que aún no está en
+ * la base de datos) se guarda como registro nuevo para que el museo también lo vea.
  */
 export async function updateBookInInventory(id, updatedFields) {
   const current = loadLocalBooks();
   const existing = current.find((b) => b.id === id);
   if (!existing) return null;
 
-  const stockNumber = updatedFields.stock !== undefined
-    ? Math.max(0, parseInt(updatedFields.stock, 10) || 0)
-    : existing.stock;
-
-  const updatedBook = {
-    ...existing,
-    ...updatedFields,
-    stock: stockNumber,
-    disponible: stockNumber > 0 && (updatedFields.disponible ?? existing.disponible)
-  };
+  const cultures = await getCultures();
+  const updatedBook = { ...normalizeBook({ ...existing, ...updatedFields }, cultures, existing), id };
 
   if (isSupabaseConfigured) {
-    try {
-      const payload = {
-        titulo: updatedBook.titulo,
-        autor: updatedBook.autor,
-        cultura_id: updatedBook.cultura_id,
-        isbn: updatedBook.isbn,
-        stock: updatedBook.stock,
-        disponible: updatedBook.disponible,
-        anio_publicacion: updatedBook.anio,
-        editorial: updatedBook.editorial
-      };
-      await supabase.from('libros').update(payload).eq('id', id);
-    } catch (err) {
-      console.info('[inventoryService] Actualización en Supabase diferida a local:', err?.message);
+    if (isDatabaseId(id)) {
+      await updateRow(id, toDatabaseRow(updatedBook));
+    } else {
+      await ensureBaseCatalogInDatabase(id);
+      const created = await insertRow(toDatabaseRow(updatedBook));
+      updatedBook.id = created.id;
     }
+    await getInventoryBooks();
+    return updatedBook;
   }
 
-  const updatedList = current.map((b) => (b.id === id ? updatedBook : b));
-  saveLocalBooks(updatedList);
+  saveLocalBooks(current.map((b) => (b.id === id ? updatedBook : b)));
   return updatedBook;
 }
 
@@ -299,17 +364,22 @@ export async function updateBookInInventory(id, updatedFields) {
  * Quita / Elimina un libro del inventario
  */
 export async function removeBookFromInventory(id) {
-  if (isSupabaseConfigured) {
-    try {
-      await supabase.from('libros').delete().eq('id', id);
-    } catch (err) {
-      console.info('[inventoryService] Eliminación en Supabase diferida a local:', err?.message);
-    }
+  if (isSupabaseConfigured && isDatabaseId(id)) {
+    const { data, error } = await supabase.from('libros').delete().eq('id', id).select('id');
+    if (error) throw error;
+    if (!Array.isArray(data) || data.length === 0) throw permissionError();
+    await getInventoryBooks();
+    return true;
   }
 
-  const current = loadLocalBooks();
-  const updatedList = current.filter((b) => b.id !== id);
-  saveLocalBooks(updatedList);
+  if (isSupabaseConfigured && !databaseHasBooks) {
+    // Quitar un libro del catálogo base: se suben los demás para que el museo deje de mostrar ese
+    await ensureBaseCatalogInDatabase(id);
+    await getInventoryBooks();
+    return true;
+  }
+
+  saveLocalBooks(loadLocalBooks().filter((b) => b.id !== id));
   return true;
 }
 
