@@ -132,6 +132,63 @@ describe('Tutorial del visor con íconos', () => {
   });
 });
 
+describe('Videos del tutorial (2D y VR)', () => {
+  it('cada paso de 2D y VR tiene su archivo mp4 y poster en public/', async () => {
+    const { TUTORIAL_2D_MOUSE_VIDEOS, TUTORIAL_2D_TOUCH_VIDEOS } = await import('./Tutorial2D.jsx');
+    const { VR_TUTORIAL_VIDEOS } = await import('./wixarika/WixarikaVRTutorialPanel.jsx');
+
+    expect(TUTORIAL_2D_MOUSE_VIDEOS).toHaveLength(TUTORIAL_2D_MOUSE_STEPS.length);
+    expect(TUTORIAL_2D_TOUCH_VIDEOS).toHaveLength(TUTORIAL_2D_TOUCH_STEPS.length);
+    expect(VR_TUTORIAL_VIDEOS).toHaveLength(VR_TUTORIAL_STEPS.length);
+
+    const allMedia = [...TUTORIAL_2D_MOUSE_VIDEOS, ...TUTORIAL_2D_TOUCH_VIDEOS, ...VR_TUTORIAL_VIDEOS];
+    allMedia.forEach(({ src, poster }) => {
+      [src, poster].forEach((file) => {
+        expect(file).toBeTruthy();
+        const abs = path.resolve(process.cwd(), 'public', file.replace(/^\.\//, ''));
+        expect(fs.existsSync(abs), file).toBe(true);
+        const size = fs.statSync(abs).size;
+        expect(size).toBeGreaterThan(1024);
+        expect(size).toBeLessThan(25 * 1024 * 1024);
+      });
+    });
+  });
+
+  it('Tutorial2D renderiza un video en silencio y bucle por cada paso', async () => {
+    const React = await import('react');
+    const { act } = React;
+    const { createRoot } = await import('react-dom/client');
+    const { Tutorial2D, TUTORIAL_2D_TOUCH_VIDEOS, TUTORIAL_2D_MOUSE_VIDEOS } = await import('./Tutorial2D.jsx');
+
+    globalThis.IS_REACT_ACT_ENVIRONMENT = true;
+    const originalMatchMedia = window.matchMedia;
+
+    for (const fine of [true, false]) {
+      window.matchMedia = () => ({ matches: fine });
+      const container = document.createElement('div');
+      document.body.appendChild(container);
+      const root = createRoot(container);
+      act(() => root.render(React.createElement(Tutorial2D, { onClose: () => {} })));
+
+      const expected = fine ? TUTORIAL_2D_MOUSE_VIDEOS : TUTORIAL_2D_TOUCH_VIDEOS;
+      const videos = [...container.querySelectorAll('video')];
+      expect(videos).toHaveLength(expected.length);
+      videos.forEach((v, idx) => {
+        expect(v.getAttribute('src')).toBe(expected[idx].src);
+        expect(v.getAttribute('poster')).toBe(expected[idx].poster);
+        expect(v.muted).toBe(true);
+        expect(v.loop).toBe(true);
+        expect(v.playsInline || v.hasAttribute('playsinline')).toBe(true);
+      });
+
+      act(() => root.unmount());
+      container.remove();
+    }
+
+    window.matchMedia = originalMatchMedia;
+  });
+});
+
 describe('Referencias APA 7 verificadas', () => {
   it('cada ficha tiene fuentes existentes y su etiqueta "Fuente: Autor (año, p. X)"', async () => {
     const { SOURCES, ARTWORK_SOURCES, artworkSourceLabel } = await import('./wixarika/referencesData.js');
