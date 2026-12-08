@@ -525,7 +525,6 @@ export function MuseumScene({
             onClose={onCloseVRTutorial}
             registerMesh={registerMesh}
             unregisterMesh={unregisterMesh}
-            hoveredId={hoveredId}
           />
         </Suspense>
         </DrawOnTop>

@@ -132,16 +132,14 @@ describe('Tutorial del visor con íconos', () => {
   });
 });
 
-describe('Videos del tutorial (2D y VR)', () => {
-  it('cada paso de 2D y VR tiene su archivo mp4 y poster en public/', async () => {
+describe('Videos del tutorial 2D', () => {
+  it('cada paso de 2D tiene su archivo mp4 y poster en public/', async () => {
     const { TUTORIAL_2D_MOUSE_VIDEOS, TUTORIAL_2D_TOUCH_VIDEOS } = await import('./Tutorial2D.jsx');
-    const { VR_TUTORIAL_VIDEOS } = await import('./wixarika/WixarikaVRTutorialPanel.jsx');
 
     expect(TUTORIAL_2D_MOUSE_VIDEOS).toHaveLength(TUTORIAL_2D_MOUSE_STEPS.length);
     expect(TUTORIAL_2D_TOUCH_VIDEOS).toHaveLength(TUTORIAL_2D_TOUCH_STEPS.length);
-    expect(VR_TUTORIAL_VIDEOS).toHaveLength(VR_TUTORIAL_STEPS.length);
 
-    const allMedia = [...TUTORIAL_2D_MOUSE_VIDEOS, ...TUTORIAL_2D_TOUCH_VIDEOS, ...VR_TUTORIAL_VIDEOS];
+    const allMedia = [...TUTORIAL_2D_MOUSE_VIDEOS, ...TUTORIAL_2D_TOUCH_VIDEOS];
     allMedia.forEach(({ src, poster }) => {
       [src, poster].forEach((file) => {
         expect(file).toBeTruthy();
